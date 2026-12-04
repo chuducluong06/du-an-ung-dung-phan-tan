@@ -6,11 +6,11 @@ export default function CartItem({
   item,
   onIncrease,
   onDecrease,
-  onRemove
+  onRemove,
+  isLast = false
 }) {
   const [imgError, setImgError] = useState(false);
-  const fallbackImage =
-    'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80';
+  const fallbackImage = '/images/ga-doi-nuong.jpg';
 
   const subtotal = item.price * item.quantity;
 
@@ -19,68 +19,53 @@ export default function CartItem({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '1rem',
-        padding: '1.1rem',
-        backgroundColor: 'var(--white)',
-        borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border)',
-        boxShadow: 'var(--shadow-sm)',
+        gap: '0.85rem',
+        padding: '0.7rem 1rem',
+        borderBottom: isLast ? 'none' : '1px solid rgba(1, 50, 48, 0.08)',
         flexWrap: 'wrap'
       }}
     >
-      {/* Ảnh món */}
+      {/* Ảnh món thu gọn */}
       <img
         src={imgError ? fallbackImage : item.image}
         alt={item.name}
         onError={() => setImgError(true)}
         style={{
-          width: '82px',
-          height: '82px',
+          width: '54px',
+          height: '54px',
           objectFit: 'cover',
-          borderRadius: 'var(--radius-md)',
+          borderRadius: 'var(--radius-sm)',
           flexShrink: 0,
           backgroundColor: '#eae2d3'
         }}
       />
 
-      {/* Thông tin món */}
-      <div style={{ flex: '1 1 200px', minWidth: '160px' }}>
-        <span
-          style={{
-            fontSize: '0.75rem',
-            color: 'var(--text-muted)',
-            fontWeight: '600',
-            textTransform: 'uppercase'
-          }}
-        >
-          {item.category}
-        </span>
+      {/* Tên món & Đơn giá */}
+      <div style={{ flex: '1 1 180px', minWidth: '140px' }}>
         <h3
           style={{
-            fontSize: '1.05rem',
+            fontSize: '0.95rem',
             fontWeight: '700',
             color: 'var(--primary)',
-            margin: '2px 0 4px'
+            lineHeight: '1.3',
+            marginBottom: '2px'
           }}
         >
           {item.name}
         </h3>
-        <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Đơn giá:{' '}
-          <strong style={{ color: 'var(--primary)' }}>
-            {formatCurrency(item.price)}
-          </strong>
+        <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          {formatCurrency(item.price)}
         </div>
       </div>
 
-      {/* Bộ điều chỉnh số lượng */}
+      {/* Bộ điều chỉnh số lượng gọn */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '0.5rem',
+          gap: '0.35rem',
           backgroundColor: 'var(--background)',
-          padding: '4px',
+          padding: '3px',
           borderRadius: 'var(--radius-full)',
           border: '1px solid var(--border)'
         }}
@@ -90,8 +75,8 @@ export default function CartItem({
           onClick={() => onDecrease(item.id)}
           aria-label="Giảm số lượng"
           style={{
-            width: '30px',
-            height: '30px',
+            width: '26px',
+            height: '26px',
             borderRadius: '50%',
             backgroundColor: 'var(--white)',
             color: 'var(--primary)',
@@ -101,15 +86,15 @@ export default function CartItem({
             boxShadow: 'var(--shadow-sm)'
           }}
         >
-          <Minus size={15} />
+          <Minus size={13} />
         </button>
 
         <span
           style={{
-            minWidth: '28px',
+            minWidth: '24px',
             textAlign: 'center',
             fontWeight: '700',
-            fontSize: '0.95rem',
+            fontSize: '0.88rem',
             color: 'var(--primary)'
           }}
         >
@@ -121,8 +106,8 @@ export default function CartItem({
           onClick={() => onIncrease(item.id)}
           aria-label="Tăng số lượng"
           style={{
-            width: '30px',
-            height: '30px',
+            width: '26px',
+            height: '26px',
             borderRadius: '50%',
             backgroundColor: 'var(--accent)',
             color: 'var(--white)',
@@ -132,7 +117,7 @@ export default function CartItem({
             boxShadow: 'var(--shadow-sm)'
           }}
         >
-          <Plus size={15} />
+          <Plus size={13} />
         </button>
       </div>
 
@@ -141,23 +126,21 @@ export default function CartItem({
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '1rem',
+          gap: '0.75rem',
           marginLeft: 'auto'
         }}
       >
-        <div style={{ textAlign: 'right', minWidth: '105px' }}>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Thành tiền
-          </div>
-          <div
-            style={{
-              fontSize: '1.1rem',
-              fontWeight: '800',
-              color: 'var(--accent)'
-            }}
-          >
-            {formatCurrency(subtotal)}
-          </div>
+        <div
+          style={{
+            minWidth: '92px',
+            textAlign: 'right',
+            fontSize: '0.98rem',
+            fontWeight: '800',
+            color: 'var(--accent)',
+            whiteSpace: 'nowrap'
+          }}
+        >
+          {formatCurrency(subtotal)}
         </div>
 
         <button
@@ -166,8 +149,8 @@ export default function CartItem({
           aria-label="Xóa món"
           title="Xóa khỏi giỏ hàng"
           style={{
-            width: '36px',
-            height: '36px',
+            width: '30px',
+            height: '30px',
             borderRadius: 'var(--radius-sm)',
             backgroundColor: 'rgba(220, 38, 38, 0.08)',
             color: 'var(--status-cancelled)',
@@ -177,7 +160,7 @@ export default function CartItem({
             transition: 'background 0.2s ease'
           }}
         >
-          <Trash2 size={18} />
+          <Trash2 size={15} />
         </button>
       </div>
     </div>

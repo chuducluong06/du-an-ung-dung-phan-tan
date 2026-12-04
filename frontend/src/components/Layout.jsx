@@ -1,6 +1,8 @@
 import React from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import AmbientBackground from './AmbientBackground';
+import FloatingCartBar from './FloatingCartBar';
 import { useCart } from '../context/CartContext';
 
 export default function Layout({ children }) {
@@ -12,16 +14,22 @@ export default function Layout({ children }) {
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
-        backgroundColor: 'var(--background)'
+        backgroundColor: 'var(--background)',
+        position: 'relative',
+        overflowX: 'clip'
       }}
     >
+      <AmbientBackground />
+
       <Navbar cartCount={totalItems} />
       
       <main
         style={{
           flex: 1,
           paddingTop: '1.5rem',
-          paddingBottom: '2.5rem'
+          paddingBottom: '2.5rem',
+          position: 'relative',
+          zIndex: 1
         }}
       >
         <div className="container">
@@ -29,7 +37,11 @@ export default function Layout({ children }) {
         </div>
       </main>
 
-      <Footer />
+      <FloatingCartBar />
+
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <Footer />
+      </div>
     </div>
   );
 }

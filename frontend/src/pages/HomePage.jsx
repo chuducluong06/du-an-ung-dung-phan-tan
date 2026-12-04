@@ -1,16 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Utensils, ChefHat, Clock, ArrowRight, Sparkles, Flame, Search } from 'lucide-react';
+import {
+  Utensils,
+  Clock,
+  ArrowRight,
+  Sparkles,
+  Flame,
+  Search,
+  ChefHat,
+  BellRing
+} from 'lucide-react';
 import Button from '../components/Button';
+import Loading from '../components/Loading';
+import ErrorState from '../components/ErrorState';
 import FoodList from '../components/menu/FoodList';
-import { menuItems } from '../data/menuData';
+import { getPopularMenu } from '../services/menuService';
 
 export default function HomePage({ onAddToCart }) {
   const navigate = useNavigate();
   const [quickSearch, setQuickSearch] = useState('');
+  const [popularItems, setPopularItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // Lấy các món ăn nổi bật / bán chạy
-  const popularItems = menuItems.filter((item) => item.isPopular).slice(0, 4);
+  const fetchPopular = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const items = await getPopularMenu(4);
+      setPopularItems(items);
+    } catch (err) {
+      setError(err?.message || 'Không thể tải danh sách món ăn nổi bật.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPopular();
+  }, [fetchPopular]);
 
   const handleQuickSearchSubmit = (e) => {
     e.preventDefault();
@@ -23,7 +51,7 @@ export default function HomePage({ onAddToCart }) {
 
   return (
     <div className="fade-in" style={{ padding: '0.5rem 0' }}>
-      {/* 1. Hero Section */}
+      {/* 1. Hero Section chuẩn nhà hàng */}
       <section className="hero-section">
         <div>
           <div
@@ -33,47 +61,47 @@ export default function HomePage({ onAddToCart }) {
               gap: '0.4rem',
               backgroundColor: 'rgba(255, 106, 31, 0.1)',
               color: 'var(--accent)',
-              padding: '0.4rem 0.85rem',
+              padding: '0.45rem 0.9rem',
               borderRadius: 'var(--radius-full)',
               fontSize: '0.85rem',
               fontWeight: '700',
               marginBottom: '1rem'
             }}
           >
-            <Sparkles size={16} /> Đề tài 04 - Hệ thống đặt món & xử lý tại bếp (.NET 10 & React)
+            <Sparkles size={15} /> Đặc sản Tây Bắc • Hương thơm mắc khén & hạt dổi
           </div>
 
           <h1
             style={{
               color: 'var(--primary)',
-              fontSize: '2.5rem',
-              lineHeight: '1.25',
+              fontSize: 'clamp(1.75rem, 3.6vw, 2.55rem)',
+              lineHeight: '1.2',
               fontWeight: '800',
-              marginBottom: '1.25rem'
+              marginBottom: '1.15rem'
             }}
           >
-            Trải nghiệm ẩm thực tươi ngon, <span style={{ color: 'var(--accent)' }}>xử lý tức thì</span> tại bếp.
+            Hương vị núi rừng, <span style={{ color: 'var(--accent)' }}>nướng than tức thì</span> từ Bếp Tây Bắc.
           </h1>
 
           <p
             style={{
               color: 'var(--text-muted)',
-              fontSize: '1.05rem',
+              fontSize: '1.02rem',
               lineHeight: '1.7',
-              marginBottom: '1.75rem'
+              marginBottom: '1.65rem'
             }}
           >
-            Khách hàng dễ dàng lựa chọn món ăn và nhận thông báo trạng thái chế biến theo thời gian thực (Realtime) nhờ kiến trúc phân tán kết hợp RabbitMQ và SignalR/WebSocket.
+            Nổi bật với thịt lợn gác bếp Hà Nhì, gà đen bó xôi, cơm lam ống nứa Thu Lũm, xôi lễ hội Khù Sự Chà và rượu men lá Pu Si Lung đậm đà bản sắc vùng cao Lai Châu.
           </p>
 
-          {/* Quick Search Form ngay trên Hero */}
+          {/* Thanh tìm kiếm nhanh */}
           <form
             onSubmit={handleQuickSearchSubmit}
             style={{
               display: 'flex',
               gap: '0.5rem',
-              marginBottom: '1.75rem',
-              maxWidth: '460px'
+              marginBottom: '1.65rem',
+              maxWidth: '470px'
             }}
           >
             <div style={{ position: 'relative', flex: 1 }}>
@@ -91,10 +119,10 @@ export default function HomePage({ onAddToCart }) {
                 type="text"
                 value={quickSearch}
                 onChange={(e) => setQuickSearch(e.target.value)}
-                placeholder="Bạn muốn ăn gì hôm nay? (cơm gà, mì...)"
+                placeholder="Tìm món Tây Bắc (trâu gác bếp, cơm lam, gà đồi...)"
                 style={{
                   width: '100%',
-                  padding: '0.7rem 1rem 0.7rem 2.4rem',
+                  padding: '0.72rem 1rem 0.72rem 2.4rem',
                   border: '1.5px solid var(--border)',
                   borderRadius: 'var(--radius-md)',
                   outline: 'none',
@@ -107,100 +135,192 @@ export default function HomePage({ onAddToCart }) {
             </Button>
           </form>
 
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          {/* Nút hành động */}
+          <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap', marginBottom: '1.75rem' }}>
             <Link to="/menu">
-              <Button variant="accent" size="lg" icon={<Utensils size={20} />}>
-                Xem Thực Đơn Ngay
+              <Button variant="accent" size="lg" icon={<Utensils size={19} />}>
+                Khám Phá Thực Đơn
               </Button>
             </Link>
-            <Link to="/kitchen">
-              <Button variant="outline" size="lg" icon={<ChefHat size={20} />}>
-                Màn Hình Bếp (KDS)
+            <Link to="/tracking">
+              <Button variant="outline" size="lg" icon={<Clock size={19} />}>
+                Theo Dõi Đơn Hàng
               </Button>
             </Link>
+          </div>
+
+          {/* Điểm nhấn nhanh */}
+          <div
+            style={{
+              display: 'flex',
+              gap: '1.75rem',
+              flexWrap: 'wrap',
+              paddingTop: '1.15rem',
+              borderTop: '1px solid var(--border)'
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: '800', fontSize: '1.15rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Flame size={17} color="var(--accent)" /> Than củi nhãn
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Nướng chuẩn vị bản</div>
+            </div>
+            <div>
+              <div style={{ fontWeight: '800', fontSize: '1.15rem', color: 'var(--primary)' }}>
+                10 – 15 phút
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Phục vụ nóng hổi</div>
+            </div>
+            <div>
+              <div style={{ fontWeight: '800', fontSize: '1.15rem', color: 'var(--primary)' }}>
+                100% Tươi
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Nguyên liệu trong ngày</div>
+            </div>
           </div>
         </div>
 
-        {/* Hero Card Visual */}
-        <div
-          style={{
-            backgroundColor: 'var(--primary)',
-            color: 'var(--white)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '2rem',
-            boxShadow: 'var(--shadow-lg)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1.25rem'
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.9rem', color: '#a0c4c1' }}>Kiến trúc phân tán .NET 10</span>
-            <span
+        {/* Khu vực hình ảnh món ăn đặc trưng bên phải */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+          {/* Ảnh món chính nổi bật */}
+          <div
+            style={{
+              position: 'relative',
+              borderRadius: 'var(--radius-lg)',
+              overflow: 'hidden',
+              height: '285px',
+              boxShadow: 'var(--shadow-lg)',
+              backgroundColor: 'var(--primary)'
+            }}
+          >
+            <img
+              src="/images/ga-doi-nuong.jpg"
+              alt="Gà Đồi Nướng Mắc Khén"
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+            <div
               style={{
-                backgroundColor: 'var(--accent)',
-                color: '#fff',
-                fontSize: '0.75rem',
-                padding: '3px 8px',
+                position: 'absolute',
+                inset: 0,
+                background: 'linear-gradient(to top, rgba(1, 50, 48, 0.88) 0%, rgba(1, 50, 48, 0.15) 55%, transparent 100%)'
+              }}
+            />
+
+            {/* Nhãn món bán chạy góc trên */}
+            <div
+              style={{
+                position: 'absolute',
+                top: '14px',
+                left: '14px',
+                backgroundColor: 'var(--white)',
+                color: 'var(--primary)',
+                padding: '6px 12px',
                 borderRadius: 'var(--radius-full)',
-                fontWeight: 'bold'
+                fontSize: '0.8rem',
+                fontWeight: '700',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                boxShadow: 'var(--shadow-md)'
               }}
             >
-              REALTIME
-            </span>
+              <Flame size={14} color="var(--accent)" /> Đặc sản bán chạy nhất
+            </div>
+
+            {/* Thông tin món dưới ảnh */}
+            <div
+              style={{
+                position: 'absolute',
+                bottom: '16px',
+                left: '18px',
+                right: '18px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-end',
+                gap: '1rem',
+                color: 'var(--white)'
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.78rem', color: '#d7e5e3', marginBottom: '2px' }}>
+                  Nướng than hoa thơm lừng hạt mắc khén
+                </div>
+                <div style={{ fontSize: '1.2rem', fontWeight: '800' }}>
+                  Gà Đồi Nướng Mắc Khén
+                </div>
+              </div>
+              <div
+                style={{
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--white)',
+                  padding: '6px 12px',
+                  borderRadius: 'var(--radius-md)',
+                  fontWeight: '800',
+                  fontSize: '0.95rem',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                165.000 ₫
+              </div>
+            </div>
           </div>
 
-          <div
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.06)',
-              borderRadius: 'var(--radius-md)',
-              padding: '1rem',
-              borderLeft: '4px solid var(--accent)'
-            }}
-          >
-            <div style={{ fontWeight: '700', fontSize: '1rem', marginBottom: '4px' }}>
-              1. Khách đặt món (Order API Minimal API)
-            </div>
-            <div style={{ fontSize: '0.85rem', color: '#b5c9c7' }}>
-              Lưu PostgreSQL & đẩy thông điệp vào RabbitMQ
-            </div>
-          </div>
+          {/* 2 ảnh món phụ nhỏ gọn bên dưới */}
+          <div className="hero-sub-cards">
+            <Link
+              to="/menu?category=C%C6%A1m%20Lam%20%26%20X%C3%B4i"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                backgroundColor: 'var(--background)',
+                padding: '0.65rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border)'
+              }}
+            >
+              <img
+                src="/images/com-lam.jpg"
+                alt="Cơm Lam Ống Tre"
+                style={{ width: '58px', height: '58px', borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  Cơm Lam Ống Tre
+                </div>
+                <div style={{ fontWeight: '800', fontSize: '0.85rem', color: 'var(--accent)' }}>40.000 ₫</div>
+              </div>
+            </Link>
 
-          <div
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.06)',
-              borderRadius: 'var(--radius-md)',
-              padding: '1rem',
-              borderLeft: '4px solid #0284c7'
-            }}
-          >
-            <div style={{ fontWeight: '700', fontSize: '1rem', marginBottom: '4px' }}>
-              2. Kitchen Worker nhận & chế biến
-            </div>
-            <div style={{ fontSize: '0.85rem', color: '#b5c9c7' }}>
-              Pending → Preparing → Ready (Phát sự kiện RabbitMQ)
-            </div>
-          </div>
-
-          <div
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.06)',
-              borderRadius: 'var(--radius-md)',
-              padding: '1rem',
-              borderLeft: '4px solid #16a34a'
-            }}
-          >
-            <div style={{ fontWeight: '700', fontSize: '1rem', marginBottom: '4px' }}>
-              3. Notification Service gửi Client
-            </div>
-            <div style={{ fontSize: '0.85rem', color: '#b5c9c7' }}>
-              SignalR cập nhật trạng thái đơn ngay tức thì
-            </div>
+            <Link
+              to="/menu?category=%C4%90%E1%BB%93%20U%E1%BB%91ng%20N%C3%BAi%20R%E1%BB%ABng"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                backgroundColor: 'var(--background)',
+                padding: '0.65rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border)'
+              }}
+            >
+              <img
+                src="/images/tra-shan-tuyet.jpg"
+                alt="Trà Shan Tuyết"
+                style={{ width: '58px', height: '58px', borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  Trà Shan Tuyết
+                </div>
+                <div style={{ fontWeight: '800', fontSize: '0.85rem', color: 'var(--accent)' }}>30.000 ₫</div>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 2. Khu vực Món Ăn Bán Chạy (Popular Items) */}
+      {/* 2. Khu vực Món Ăn Bán Chạy */}
       <section style={{ marginBottom: '3.5rem' }}>
         <div
           style={{
@@ -246,10 +366,16 @@ export default function HomePage({ onAddToCart }) {
           </Link>
         </div>
 
-        <FoodList items={popularItems} onAddToCart={onAddToCart} />
+        {loading ? (
+          <Loading text="Đang tải món ăn nổi bật..." />
+        ) : error ? (
+          <ErrorState message={error} onRetry={fetchPopular} />
+        ) : (
+          <FoodList items={popularItems} onAddToCart={onAddToCart} />
+        )}
       </section>
 
-      {/* 3. 3 Trụ cột chức năng */}
+      {/* 3. 3 Giá trị dịch vụ nhà hàng */}
       <section
         style={{
           display: 'grid',
@@ -282,10 +408,10 @@ export default function HomePage({ onAddToCart }) {
             <Utensils size={24} />
           </div>
           <h3 style={{ color: 'var(--primary)', marginBottom: '0.5rem', fontSize: '1.2rem' }}>
-            Đặt món tiện lợi
+            Đặt món nhanh chóng
           </h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem', lineHeight: '1.6' }}>
-            Xem danh sách món ăn, tìm kiếm theo tên, phân loại món theo danh mục và dễ dàng tùy biến giỏ hàng.
+            Thực đơn đa dạng từ cơm, phở, bún đến đồ uống giải khát, tìm kiếm dễ dàng và đặt món chỉ trong vài chạm.
           </p>
         </div>
 
@@ -313,10 +439,10 @@ export default function HomePage({ onAddToCart }) {
             <ChefHat size={24} />
           </div>
           <h3 style={{ color: 'var(--primary)', marginBottom: '0.5rem', fontSize: '1.2rem' }}>
-            Quản lý bếp tức thời
+            Chế biến nóng hổi tại bếp
           </h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem', lineHeight: '1.6' }}>
-            Màn hình KDS phân loại đơn rõ ràng: Đơn mới, Đang nấu, Hoàn thành, Hủy đơn với cơ chế hàng đợi RabbitMQ.
+            Đơn hàng được chuyển thẳng xuống gian bếp ngay lập tức để đầu bếp chế biến theo đúng ghi chú khẩu vị của bạn.
           </p>
         </div>
 
@@ -341,13 +467,13 @@ export default function HomePage({ onAddToCart }) {
               color: '#0284c7'
             }}
           >
-            <Clock size={24} />
+            <BellRing size={24} />
           </div>
           <h3 style={{ color: 'var(--primary)', marginBottom: '0.5rem', fontSize: '1.2rem' }}>
-            Thông báo Realtime
+            Cập nhật tiến độ trực tiếp
           </h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.925rem', lineHeight: '1.6' }}>
-            Khách hàng được cập nhật trạng thái đơn ngay tức thì khi đầu bếp thay đổi mà không cần tải lại trang.
+            Theo dõi rõ ràng từng bước từ lúc bếp tiếp nhận, đang nấu cho tới khi món hoàn thành mà không cần tải lại trang.
           </p>
         </div>
       </section>

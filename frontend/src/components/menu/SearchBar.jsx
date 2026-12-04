@@ -12,8 +12,8 @@ export default function SearchBar({
       style={{
         position: 'relative',
         width: '100%',
-        maxWidth: '560px',
-        marginBottom: '1.25rem'
+        maxWidth: '460px',
+        marginBottom: '0'
       }}
     >
       {/* Icon kính lúp */}

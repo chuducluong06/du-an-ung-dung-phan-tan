@@ -65,7 +65,7 @@ export default function Navbar({ cartCount = 0 }) {
           >
             <UtensilsCrossed size={20} color="var(--white)" />
           </div>
-          <span>VELORA <span style={{ color: 'var(--accent)' }}>DINE</span></span>
+          <span>BẾP <span style={{ color: 'var(--accent)' }}>TÂY BẮC</span></span>
         </Link>
 
         {/* Desktop Navigation Links */}
@@ -128,7 +128,7 @@ export default function Navbar({ cartCount = 0 }) {
             })}
           >
             <ChefHat size={18} />
-            <span>Bếp (KDS)</span>
+            <span>Màn hình Bếp</span>
           </NavLink>
         </nav>
 
@@ -168,25 +168,16 @@ export default function Navbar({ cartCount = 0 }) {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             style={{ color: 'var(--white)', padding: '6px' }}
-            aria-label="Toggle Menu"
+            aria-label="Mở danh mục điều hướng"
           >
             {mobileMenuOpen ? <X size={24} /> : <MenuIcon size={24} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile Menu Dropdown (overlay mượt không đẩy nội dung) */}
       {mobileMenuOpen && (
-        <div
-          style={{
-            backgroundColor: 'var(--primary)',
-            padding: '1rem',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.75rem'
-          }}
-        >
+        <div className="mobile-dropdown fade-in">
           <NavLink to="/" onClick={() => setMobileMenuOpen(false)} style={getLinkStyle}>
             Trang chủ
           </NavLink>
@@ -200,7 +191,7 @@ export default function Navbar({ cartCount = 0 }) {
             Giỏ hàng ({cartCount})
           </NavLink>
           <NavLink to="/kitchen" onClick={() => setMobileMenuOpen(false)} style={getLinkStyle}>
-            Bếp (KDS)
+            Màn hình Bếp
           </NavLink>
         </div>
       )}

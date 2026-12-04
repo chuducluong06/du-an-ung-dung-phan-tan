@@ -9,12 +9,10 @@ export default function CategoryList({
     <div
       style={{
         display: 'flex',
+        flexWrap: 'wrap',
         gap: '0.6rem',
-        overflowX: 'auto',
         paddingBottom: '0.5rem',
-        marginBottom: '1.75rem',
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none'
+        marginBottom: '1.5rem'
       }}
     >
       {categories.map((cat) => {

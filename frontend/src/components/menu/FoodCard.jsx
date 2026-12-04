@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Plus, Clock, Flame } from 'lucide-react';
+import { Plus, Minus, Clock, Flame } from 'lucide-react';
 import Button from '../Button';
 import { formatCurrency } from '../../data/menuData';
 import { useCart } from '../../context/CartContext';
 
-export default function FoodCard({ item, onAddToCart }) {
+export default function FoodCard({ item, onAddToCart, onViewDetail }) {
   const [imgError, setImgError] = useState(false);
-  const { addToCart, getItemQuantity } = useCart();
+  const { addToCart, increaseQuantity, decreaseQuantity, getItemQuantity } = useCart();
   const quantityInCart = getItemQuantity(item.id);
 
   const handleAdd = () => {
@@ -17,8 +17,8 @@ export default function FoodCard({ item, onAddToCart }) {
     }
   };
 
-  // Fallback image in case network or unsplash fails
-  const fallbackImage = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
+  // Ảnh dự phòng nội bộ chuẩn Tây Bắc
+  const fallbackImage = '/images/ga-doi-nuong.jpg';
 
   return (
     <div
@@ -43,7 +43,7 @@ export default function FoodCard({ item, onAddToCart }) {
         e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
       }}
     >
-      {/* Popular Badge */}
+      {/* Nhãn món bán chạy */}
       {item.isPopular && (
         <div
           style={{
@@ -67,14 +67,17 @@ export default function FoodCard({ item, onAddToCart }) {
         </div>
       )}
 
-      {/* Image container */}
+      {/* Image container (bấm để xem chi tiết món) */}
       <div
+        onClick={() => onViewDetail && onViewDetail(item)}
+        title="Bấm để xem chi tiết món ăn"
         style={{
           width: '100%',
           height: '190px',
           overflow: 'hidden',
           backgroundColor: '#eae2d3',
-          position: 'relative'
+          position: 'relative',
+          cursor: 'pointer'
         }}
       >
         <img
@@ -132,13 +135,15 @@ export default function FoodCard({ item, onAddToCart }) {
             {item.category}
           </span>
           <h3
+            onClick={() => onViewDetail && onViewDetail(item)}
             style={{
               fontSize: '1.15rem',
               fontWeight: '700',
               color: 'var(--primary)',
               marginTop: '4px',
               marginBottom: '8px',
-              lineHeight: '1.3'
+              lineHeight: '1.3',
+              cursor: 'pointer'
             }}
           >
             {item.name}
@@ -182,14 +187,76 @@ export default function FoodCard({ item, onAddToCart }) {
             </div>
           </div>
 
-          <Button
-            variant="accent"
-            size="sm"
-            onClick={handleAdd}
-            icon={<Plus size={16} />}
-          >
-            {quantityInCart > 0 ? `Chọn món (${quantityInCart})` : 'Chọn món'}
-          </Button>
+          {quantityInCart > 0 && !onAddToCart ? (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                backgroundColor: 'var(--background)',
+                padding: '3px',
+                borderRadius: 'var(--radius-full)',
+                border: '1.5px solid var(--accent)'
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => decreaseQuantity(item.id)}
+                aria-label={`Giảm ${item.name}`}
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--white)',
+                  color: 'var(--primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: 'var(--shadow-sm)'
+                }}
+              >
+                <Minus size={14} />
+              </button>
+              <span
+                style={{
+                  minWidth: '22px',
+                  textAlign: 'center',
+                  fontWeight: '800',
+                  fontSize: '0.9rem',
+                  color: 'var(--primary)'
+                }}
+              >
+                {quantityInCart}
+              </span>
+              <button
+                type="button"
+                onClick={() => increaseQuantity(item.id)}
+                aria-label={`Tăng ${item.name}`}
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--white)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: 'var(--shadow-sm)'
+                }}
+              >
+                <Plus size={14} />
+              </button>
+            </div>
+          ) : (
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={handleAdd}
+              icon={<Plus size={16} />}
+            >
+              Chọn món
+            </Button>
+          )}
         </div>
       </div>
     </div>

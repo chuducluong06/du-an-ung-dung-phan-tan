@@ -1,112 +1,196 @@
 export const categories = [
-  "Tất cả",
-  "Cơm",
-  "Mì & Phở",
-  "Món Nước",
-  "Khai Vị",
-  "Đồ Uống"
+  'Tất cả',
+  'Món Nướng & Gác Bếp',
+  'Cơm Lam & Xôi',
+  'Lẩu & Canh Rừng',
+  'Món Nhắm & Chẩm Chéo',
+  'Đồ Uống Núi Rừng'
 ];
 
 export const menuItems = [
   {
-    id: 1,
-    name: "Cơm Gà Xối Mỡ Hoàng Kim",
-    description: "Cơm chiên giòn thơm lừng ăn kèm đùi gà xối mỡ da giòn rụm, dưa leo và sốt mắm tỏi ớt chua ngọt.",
-    price: 45000,
-    category: "Cơm",
-    image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80",
+    id: 12,
+    name: 'Thịt Lợn Gác Bếp Hà Nhì Thu Lũm',
+    description:
+      'Món quý của người Hà Nhì Thu Lũm (200g): thịt lợn bản tẩm mắc khén, hạt dổi, gừng tỏi gác bếp củi rừng thơm lừng.',
+    price: 155000,
+    category: 'Món Nướng & Gác Bếp',
+    image: '/images/lon-gac-bep.jpg',
     isPopular: true,
-    prepTime: "10-15 phút"
+    isHaNhi: true,
+    prepTime: '10-12 phút'
+  },
+  {
+    id: 13,
+    name: 'Gà Đen Bó Xôi Chiên Phồng',
+    description:
+      'Gà đen thả đồi Thu Lũm nguyên con tẩm gia vị rừng bọc trong lớp xôi nếp nương chiên phồng vàng giòn rụm.',
+    price: 320000,
+    category: 'Món Nướng & Gác Bếp',
+    image: '/images/ga-bo-xoi.jpg',
+    isPopular: true,
+    isHaNhi: true,
+    prepTime: '20-25 phút'
+  },
+  {
+    id: 1,
+    name: 'Thịt Trâu Gác Bếp Thu Lũm',
+    description:
+      'Thịt bắp trâu vùng cao Thu Lũm (200g) tẩm ướp mắc khén, hạt dổi, ớt rừng hun khói củi nhãn xé tay chấm chẩm chéo.',
+    price: 185000,
+    category: 'Món Nướng & Gác Bếp',
+    image: '/images/trau-gac-bep.jpg',
+    isPopular: true,
+    isHaNhi: true,
+    prepTime: '10-12 phút'
+  },
+  {
+    id: 15,
+    name: 'Lẩu Gà Đen Hầm Sâm Đương Quy',
+    description:
+      'Nồi lẩu gà đen hầm sâm đương quy, táo đỏ, kỷ tử cùng rau cải mèo vùng cao Thu Lũm – Sìn Hồ ngọt thanh bổ dưỡng.',
+    price: 350000,
+    category: 'Lẩu & Canh Rừng',
+    image: '/images/lau-ga-den.jpg',
+    isPopular: true,
+    isHaNhi: true,
+    prepTime: '20-25 phút'
   },
   {
     id: 2,
-    name: "Mì Xào Bò Rau Cải",
-    description: "Sợi mì trứng dai giòn xào cùng thịt bò mềm ướp đậm đà, cải thìa tươi và cà rốt giòn ngọt.",
-    price: 50000,
-    category: "Mì & Phở",
-    image: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=600&q=80",
+    name: 'Gà Đồi Nướng Mắc Khén',
+    description:
+      'Gà đồi Thu Lũm da vàng giòn rụm, thịt chắc ngọt ướp hạt mắc khén và sả rừng nướng than hoa.',
+    price: 165000,
+    category: 'Món Nướng & Gác Bếp',
+    image: '/images/ga-doi-nuong.jpg',
     isPopular: true,
-    prepTime: "8-12 phút"
+    prepTime: '15-20 phút'
   },
   {
     id: 3,
-    name: "Cơm Tấm Sườn Bì Chả",
-    description: "Hạt gạo tấm thơm ngon, sườn nướng than hoa vàng óng ả, chả trứng béo ngậy kèm mỡ hành thơm phức.",
-    price: 55000,
-    category: "Cơm",
-    image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80",
+    name: 'Cá Suối Nướng Pa Pỉnh Tộp Phong Thổ',
+    description:
+      'Cá suối Nậm Na gập đôi nhồi rau thơm, gừng, sả, mắc khén nướng kẹp tre trên than hồng chuẩn vị người Thái Lai Châu.',
+    price: 150000,
+    category: 'Món Nướng & Gác Bếp',
+    image: '/images/pa-pinh-top.jpg',
     isPopular: true,
-    prepTime: "10-15 phút"
+    prepTime: '15-20 phút'
   },
   {
     id: 4,
-    name: "Phở Bò Tái Nạm Đặc Biệt",
-    description: "Bánh phở tươi mềm, nước dùng hầm xương bò 24h thanh ngọt đậm đà, thịt bò tái thơm mềm.",
-    price: 60000,
-    category: "Mì & Phở",
-    image: "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=600&q=80",
-    isPopular: true,
-    prepTime: "5-10 phút"
+    name: 'Lợn Cắp Nách Nướng Lá Mắc Mật',
+    description:
+      'Đặc sản lợn cắp nách Tam Đường tẩm riềng mẻ nướng xém cạnh giòn bì, ăn kèm lá mắc mật tươi và muối chẩm chéo.',
+    price: 145000,
+    category: 'Món Nướng & Gác Bếp',
+    image: '/images/lon-ban-nuong.jpg',
+    isPopular: false,
+    prepTime: '12-15 phút'
+  },
+  {
+    id: 14,
+    name: 'Cá Hồi Tam Đường Nướng Giấy Bạc',
+    description:
+      'Cá hồi nước lạnh vùng cao Tam Đường nướng giấy bạc cùng thì là, sả ớt thơm béo đậm vị, chấm muối tiêu chanh ớt xanh.',
+    price: 195000,
+    category: 'Món Nướng & Gác Bếp',
+    image: '/images/ca-hoi-nuong.jpg',
+    isPopular: false,
+    prepTime: '15-18 phút'
   },
   {
     id: 5,
-    name: "Bún Bò Huế Đậm Vị",
-    description: "Sợi bún to truyền thống, nước dùng cay nồng hương sả mắm ruốc, bắp bò, giò heo và chả cua.",
-    price: 60000,
-    category: "Món Nước",
-    image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
-    isPopular: false,
-    prepTime: "10-15 phút"
+    name: 'Cơm Lam Ống Nứa',
+    description:
+      'Gạo nếp nương người Hà Nhì Thu Lũm (3 ống) nướng trong ống nứa non dẻo thơm mùi trúc, chấm muối vừng lạc rang giòn.',
+    price: 40000,
+    category: 'Cơm Lam & Xôi',
+    image: '/images/com-lam.jpg',
+    isPopular: true,
+    isHaNhi: true,
+    prepTime: '8-10 phút'
   },
   {
     id: 6,
-    name: "Canh Chua Cá Hồi",
-    description: "Cá hồi phi lê tươi rói nấu cùng dứa, cà chua, dọc mùng và me tươi, vị chua thanh giải nhiệt.",
-    price: 65000,
-    category: "Món Nước",
-    image: "https://images.unsplash.com/photo-1547496502-affa22d38842?auto=format&fit=crop&w=600&q=80",
-    isPopular: false,
-    prepTime: "12-15 phút"
+    name: 'Xôi Tím & Ngũ Sắc ',
+    description:
+      'Xôi nếp nương lễ hội Khù Sự Chà của người Hà Nhì nhuộm lá rừng tự nhiên, dẻo mềm thơm ngậy hương núi rừng Lai Châu.',
+    price: 50000,
+    category: 'Cơm Lam & Xôi',
+    image: '/images/xoi-ngu-sac.jpg',
+    isPopular: true,
+    isHaNhi: true,
+    prepTime: '8-10 phút'
   },
   {
     id: 7,
-    name: "Nem Rán Truyền Thống (6 cuốn)",
-    description: "Vỏ ram Hà Tĩnh giòn rụm bên ngoài, nhân thịt, mộc nhĩ, nấm hương đậm đà bên trong.",
-    price: 40000,
-    category: "Khai Vị",
-    image: "https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=600&q=80",
+    name: 'Thắng Cố Cao Nguyên Sìn Hồ',
+    description:
+      'Nồi thắng cố phiên chợ Sìn Hồ hầm thảo quả, quế hồi, hạt dổi và sả rừng đậm đà, ăn nóng cùng rau cải mèo giòn ngọt.',
+    price: 220000,
+    category: 'Lẩu & Canh Rừng',
+    image: '/images/thang-co.jpg',
     isPopular: false,
-    prepTime: "8-10 phút"
+    prepTime: '15-18 phút'
   },
   {
     id: 8,
-    name: "Khoai Tây Chiên Phô Mai",
-    description: "Khoai tây chiên vàng ruộm lắc bột phô mai béo thơm nức mũi, sốt tương cà tương ớt.",
-    price: 35000,
-    category: "Khai Vị",
-    image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80",
+    name: 'Canh Cải Mèo Nấu Gừng',
+    description:
+      'Rau cải mèo nương cao Thu Lũm tươi giòn đặc trưng, nấu cùng gừng ta đập dập và thịt băm ngọt thanh, ấm bụng ngày lạnh.',
+    price: 25000,
+    category: 'Lẩu & Canh Rừng',
+    image: '/images/canh-cai-meo.jpg',
     isPopular: false,
-    prepTime: "5-8 phút"
+    isHaNhi: true,
+    prepTime: '8-12 phút'
   },
   {
     id: 9,
-    name: "Trà Đào Cam Sả Tươi",
-    description: "Vị trà thanh mát kết hợp cùng đào giòn, vị chua ngọt từ cam tươi và hương sả dịu thơm.",
-    price: 30000,
-    category: "Đồ Uống",
-    image: "https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=600&q=80",
-    isPopular: true,
-    prepTime: "3-5 phút"
+    name: 'Nộm Hoa Ban & Rau Dớn Lai Châu',
+    description:
+      'Cánh hoa ban và rau dớn rừng Lai Châu thanh mát trộn tôm suối rang giòn, lạc rang và nước sốt chẩm chéo chua cay.',
+    price: 65000,
+    category: 'Món Nhắm & Chẩm Chéo',
+    image: '/images/nom-hoa-ban.jpg',
+    isPopular: false,
+    prepTime: '8-10 phút'
   },
   {
     id: 10,
-    name: "Trà Sữa Trân Châu Hoàng Gia",
-    description: "Trà sữa đậm vị hồng trà cùng trân châu đen dai giòn ngọt nhẹ đường đen thơm phức.",
-    price: 35000,
-    category: "Đồ Uống",
-    image: "https://images.unsplash.com/photo-1558857563-b37cf5a26620?auto=format&fit=crop&w=600&q=80",
+    name: 'Trà Shan Tuyết Cổ Thụ Tả Lèng',
+    description:
+      'Trà Shan Tuyết cổ thụ Tả Lèng – Tam Đường (Lai Châu) ủ lạnh kết hợp mật ong hoa rừng ngọt thanh, giải nhiệt tức thì.',
+    price: 20000,
+    category: 'Đồ Uống Núi Rừng',
+    image: '/images/tra-shan-tuyet.jpg',
     isPopular: true,
-    prepTime: "3-5 phút"
+    prepTime: '3-5 phút'
+  },
+  {
+    id: 11,
+    name: 'Nước Mơ Rừng Sìn Hồ Đá',
+    description:
+      'Mơ rừng cao nguyên Sìn Hồ ngâm đường phèn thủ công, vị chua ngọt dịu mát cực hợp dùng cùng các món nướng Tây Bắc.',
+    price: 15000,
+    category: 'Đồ Uống Núi Rừng',
+    image: '/images/nuoc-mo-rung.jpg',
+    isPopular: false,
+    prepTime: '3-5 phút'
+  },
+  {
+    id: 16,
+    name: 'Rượu Pu Si Lung Men Lá',
+    description:
+      'Đặc sản rượu men lá truyền thống người Hà Nhì Thu Lũm (bình 300ml) ủ từ nước suối đỉnh Pu Si Lung, êm dịu thơm nồng.',
+    price: 60000,
+    category: 'Đồ Uống Núi Rừng',
+    image: '/images/ruou-tao-meo.jpg',
+    isPopular: true,
+    isHaNhi: true,
+    prepTime: '2-3 phút'
   }
 ];
 

@@ -1,19 +1,46 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { categories, menuItems } from '../data/menuData';
+import { getMenu } from '../services/menuService';
+import { matchesSearch } from '../utils/textUtils';
 import CategoryList from '../components/menu/CategoryList';
 import FoodList from '../components/menu/FoodList';
 import SearchBar from '../components/menu/SearchBar';
+import LiveClock from '../components/menu/LiveClock';
+import Loading from '../components/Loading';
+import ErrorState from '../components/ErrorState';
 
 export default function MenuPage({ onAddToCart }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSearch = searchParams.get('search') || '';
   const initialCategory = searchParams.get('category') || 'Tất cả';
 
+  const [menuItems, setMenuItems] = useState([]);
+  const [categories, setCategories] = useState(['Tất cả']);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [search, setSearch] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [sortBy, setSortBy] = useState('default');
 
-  // Đồng bộ search param nếu URL thay đổi
+  const loadMenu = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getMenu();
+      setMenuItems(data.items);
+      setCategories(data.categories);
+    } catch (err) {
+      setError(err?.message || 'Không thể tải thực đơn. Vui lòng thử lại.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadMenu();
+  }, [loadMenu]);
+
   useEffect(() => {
     const urlSearch = searchParams.get('search');
     if (urlSearch !== null) setSearch(urlSearch);
@@ -22,9 +49,8 @@ export default function MenuPage({ onAddToCart }) {
     if (urlCategory !== null && categories.includes(urlCategory)) {
       setSelectedCategory(urlCategory);
     }
-  }, [searchParams]);
+  }, [searchParams, categories]);
 
-  // Cập nhật URL khi đổi category hoặc search (tùy chọn để link chia sẻ được)
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
     if (category === 'Tất cả') {
@@ -51,100 +77,145 @@ export default function MenuPage({ onAddToCart }) {
     setSearchParams({}, { replace: true });
   };
 
-  // Lọc kết hợp: Tên món/Mô tả món VÀ Danh mục
-  const filteredItems = menuItems.filter((item) => {
-    const cleanSearch = search.trim().toLowerCase();
-    const matchName = cleanSearch === '' || 
-      item.name.toLowerCase().includes(cleanSearch) || 
-      item.description.toLowerCase().includes(cleanSearch);
+  const filteredItems = menuItems
+    .filter((item) => {
+      const matchName =
+        matchesSearch(item.name, search) ||
+        matchesSearch(item.description, search) ||
+        matchesSearch(item.category, search);
 
-    const matchCategory =
-      selectedCategory === 'Tất cả' || item.category === selectedCategory;
+      const matchCategory =
+        selectedCategory === 'Tất cả' || item.category === selectedCategory;
 
-    return matchName && matchCategory;
-  });
+      return matchName && matchCategory;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price_asc') return a.price - b.price;
+      if (sortBy === 'price_desc') return b.price - a.price;
+      if (sortBy === 'name_asc') return a.name.localeCompare(b.name, 'vi');
+      return 0;
+    });
 
   return (
     <div className="fade-in" style={{ padding: '0.5rem 0' }}>
-      {/* Header trang thực đơn */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h1
-          style={{
-            color: 'var(--primary)',
-            fontSize: '2rem',
-            fontWeight: '800',
-            marginBottom: '0.5rem'
-          }}
-        >
-          📖 Thực Đơn Nhà Hàng
-        </h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>
-          Tuyển chọn các món ăn tươi ngon, chế biến ngay khi nhận đơn tại bếp
-        </p>
+      <div className="menu-header-row">
+        <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+          <div style={{ marginBottom: '1.1rem' }}>
+            <h1
+              style={{
+                color: 'var(--primary)',
+                fontSize: '2rem',
+                fontWeight: '800',
+                marginBottom: '0.45rem'
+              }}
+            >
+              🏔️ Thực Đơn Đặc Sản Lai Châu
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>
+              Tinh hoa ẩm thực Thu Lũm, Mường Tè, Sìn Hồ, Tam Đường & Phong Thổ — chế biến nóng hổi ngay tại bếp
+            </p>
+          </div>
+
+          <SearchBar
+            value={search}
+            onChange={handleSearchChange}
+            onClear={() => handleSearchChange('')}
+            placeholder="Tìm đặc sản Tây Bắc (VD: trâu gác bếp, pa pỉnh tộp, cơm lam...)"
+          />
+        </div>
+
+        {/* Đồng hồ Giờ : Phút : Giây trực tiếp bên phải */}
+        <LiveClock />
       </div>
 
-      {/* Thanh tìm kiếm món ăn */}
-      <SearchBar
-        value={search}
-        onChange={handleSearchChange}
-        onClear={() => handleSearchChange('')}
-        placeholder="Tìm kiếm món ăn theo tên hoặc hương vị (VD: gà xối mỡ, phở, bún...)"
-      />
-
-      {/* Danh mục món ăn */}
+      {/* Hàng danh mục trải rộng toàn khung để không bị che khuất */}
       <CategoryList
         categories={categories}
         selectedCategory={selectedCategory}
         onSelectCategory={handleCategoryChange}
       />
 
-      {/* Thông tin số lượng kết quả và trạng thái lọc */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '1.25rem',
-          flexWrap: 'wrap',
-          gap: '0.5rem'
-        }}
-      >
-        <span style={{ fontSize: '0.925rem', color: 'var(--text-muted)' }}>
-          Hiển thị <strong>{filteredItems.length}</strong> món ăn
-          {selectedCategory !== 'Tất cả' && (
-            <span> trong danh mục <strong>{selectedCategory}</strong></span>
-          )}
-          {search.trim() && (
-            <span> khớp với từ khóa "<strong>{search.trim()}</strong>"</span>
-          )}
-        </span>
-
-        {(search || selectedCategory !== 'Tất cả') && (
-          <button
-            onClick={handleResetFilters}
+      {loading ? (
+        <Loading text="Đang tải danh sách món ăn..." />
+      ) : error ? (
+        <ErrorState
+          title="Không thể tải thực đơn"
+          message={error}
+          onRetry={loadMenu}
+        />
+      ) : (
+        <>
+          <div
             style={{
-              fontSize: '0.85rem',
-              color: 'var(--accent)',
-              fontWeight: '600',
-              textDecoration: 'underline',
-              cursor: 'pointer',
-              background: 'none',
-              border: 'none'
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1.25rem',
+              flexWrap: 'wrap',
+              gap: '0.5rem'
             }}
           >
-            Xóa bộ lọc
-          </button>
-        )}
-      </div>
+            <span style={{ fontSize: '0.925rem', color: 'var(--text-muted)' }}>
+              Hiển thị <strong>{filteredItems.length}</strong> món ăn
+              {selectedCategory !== 'Tất cả' && (
+                <span> trong danh mục <strong>{selectedCategory}</strong></span>
+              )}
+              {search.trim() && (
+                <span> khớp với từ khóa "<strong>{search.trim()}</strong>"</span>
+              )}
+            </span>
 
-      {/* Danh sách món ăn kết hợp tìm kiếm & lọc */}
-      <FoodList
-        items={filteredItems}
-        onAddToCart={onAddToCart}
-        searchQuery={search}
-        selectedCategory={selectedCategory}
-        onResetFilters={handleResetFilters}
-      />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sắp xếp món ăn"
+                style={{
+                  padding: '0.4rem 0.85rem',
+                  borderRadius: 'var(--radius-full)',
+                  border: '1.5px solid var(--border)',
+                  backgroundColor: 'var(--white)',
+                  color: 'var(--primary)',
+                  fontSize: '0.85rem',
+                  fontWeight: '600',
+                  outline: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                <option value="default">Sắp xếp: Mặc định</option>
+                <option value="price_asc">Giá: Thấp → Cao</option>
+                <option value="price_desc">Giá: Cao → Thấp</option>
+                <option value="name_asc">Tên món: A → Z</option>
+              </select>
+
+              {(search || selectedCategory !== 'Tất cả') && (
+                <button
+                  onClick={handleResetFilters}
+                  style={{
+                    fontSize: '0.85rem',
+                    color: 'var(--accent)',
+                    fontWeight: '600',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    background: 'none',
+                    border: 'none'
+                  }}
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+            </div>
+          </div>
+
+          <FoodList
+            items={filteredItems}
+            onAddToCart={onAddToCart}
+            searchQuery={search}
+            selectedCategory={selectedCategory}
+            onResetFilters={handleResetFilters}
+          />
+        </>
+      )}
     </div>
   );
 }

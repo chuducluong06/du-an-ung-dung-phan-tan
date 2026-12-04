@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:5000
+
+### 1. Health Check OrderApi
+GET {{baseUrl}}/health
+
+### 2. Lấy danh sách thực đơn 12 món Tây Bắc (TC01)
+GET {{baseUrl}}/menu
+
+### 3. Tạo đơn hàng hợp lệ (TC03)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customer": {
+    "name": "Nguyễn Văn An",
+    "phone": "0901234567"
+  },
+  "items": [
+    { "menu_item_id": 1, "quantity": 1 },
+    { "menu_item_id": 5, "quantity": 2 }
+  ],
+  "note": "Ít cay, thêm chẩm chéo",
+  "diningType": "dine_in",
+  "tableNumber": "Bàn 05",
+  "paymentMethod": "qr"
+}
+
+### 4. Tạo đơn thiếu thông tin -> 400 Bad Request (TC04)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "customer": {
+    "name": "",
+    "phone": "123"
+  },
+  "items": []
+}
+
+### 5. Lấy toàn bộ danh sách đơn hàng
+GET {{baseUrl}}/orders
+
+### 6. Lọc đơn theo trạng thái Pending
+GET {{baseUrl}}/orders?status=Pending
+
+### 7. Tra cứu chi tiết đơn hàng ORD-0001
+GET {{baseUrl}}/orders/ORD-0001
+
+### 8. Tra cứu đơn không tồn tại -> 404 Not Found (TC10)
+GET {{baseUrl}}/orders/ORD-9999
+
+### 9. Cập nhật trạng thái đơn: Pending -> Preparing
+PATCH {{baseUrl}}/orders/ORD-0001/status
+Content-Type: application/json
+
+{
+  "status": "Preparing"
+}
+
+### 10. Cập nhật trạng thái đơn: Preparing -> Ready
+PATCH {{baseUrl}}/orders/ORD-0001/status
+Content-Type: application/json
+
+{
+  "status": "Ready"
+}
+
+### 11. Thử chuyển trạng thái không hợp lệ (Ready -> Pending) -> 409 Conflict
+PATCH {{baseUrl}}/orders/ORD-0001/status
+Content-Type: application/json
+
+{
+  "status": "Pending"
+}

@@ -1,0 +1,138 @@
+name: bep-tay-bac
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bep_tay_bac}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - bep_tay_bac_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-bep_tay_bac}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - bep-tay-bac-net
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - bep_tay_bac_rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - bep-tay-bac-net
+
+  order-api:
+    build:
+      context: ./backend
+      dockerfile: src/OrderApi/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5100:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-bep_tay_bac};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__Username: ${RABBITMQ_USER:-guest}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-guest}
+      Cors__AllowedOrigins__0: http://localhost:3080
+      Cors__AllowedOrigins__1: http://localhost:3000
+      Kitchen__EnforceWorkingHours: ${KITCHEN_ENFORCE_HOURS:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - bep-tay-bac-net
+
+  kitchen-worker:
+    build:
+      context: ./backend
+      dockerfile: src/KitchenWorker/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5102:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-bep_tay_bac};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__Username: ${RABBITMQ_USER:-guest}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-guest}
+      KitchenWorker__AutoProcess: ${KITCHEN_AUTO_PROCESS:-true}
+      KitchenWorker__SimulatedAcceptDelaySeconds: ${KITCHEN_ACCEPT_DELAY_SECONDS:-4}
+      KitchenWorker__SimulatedCookSeconds: ${KITCHEN_COOK_SECONDS:-8}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      order-api:
+        condition: service_started
+    networks:
+      - bep-tay-bac-net
+
+  notification-service:
+    build:
+      context: ./backend
+      dockerfile: src/NotificationService/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5101:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__Username: ${RABBITMQ_USER:-guest}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD:-guest}
+      Cors__AllowedOrigins__0: http://localhost:3080
+      Cors__AllowedOrigins__1: http://localhost:3000
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - bep-tay-bac-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_USE_MOCK: "false"
+        VITE_API_BASE_URL: "/api"
+        VITE_NOTIFICATION_BASE_URL: ""
+    restart: unless-stopped
+    ports:
+      - "3080:80"
+    depends_on:
+      - order-api
+      - notification-service
+    networks:
+      - bep-tay-bac-net
+
+volumes:
+  bep_tay_bac_pgdata:
+  bep_tay_bac_rabbitmq:
+
+networks:
+  bep-tay-bac-net:
+    driver: bridge

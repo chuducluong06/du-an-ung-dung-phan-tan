@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import FoodCard from './FoodCard';
+import FoodDetailModal from './FoodDetailModal';
 import { SearchX, RotateCcw } from 'lucide-react';
 import Button from '../Button';
 
@@ -10,6 +11,7 @@ export default function FoodList({
   selectedCategory = 'Tất cả',
   onResetFilters
 }) {
+  const [selectedFood, setSelectedFood] = useState(null);
   if (items.length === 0) {
     return (
       <div
@@ -89,16 +91,22 @@ export default function FoodList({
   }
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-        gap: '1.5rem'
-      }}
-    >
-      {items.map((item) => (
-        <FoodCard key={item.id} item={item} onAddToCart={onAddToCart} />
-      ))}
-    </div>
+    <>
+      <div className="food-grid">
+        {items.map((item) => (
+          <FoodCard
+            key={item.id}
+            item={item}
+            onAddToCart={onAddToCart}
+            onViewDetail={setSelectedFood}
+          />
+        ))}
+      </div>
+
+      <FoodDetailModal
+        item={selectedFood}
+        onClose={() => setSelectedFood(null)}
+      />
+    </>
   );
 }

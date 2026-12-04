@@ -1,99 +1,73 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, ShoppingBag, Trash2, Clock } from 'lucide-react';
 import Button from '../Button';
 import { formatCurrency } from '../../data/menuData';
+import {
+  isWithinWorkingHours,
+  getAfterHoursMessage
+} from '../../utils/kitchenHours';
 
 export default function CartSummary({
-  items = [],
   totalItems = 0,
   totalPrice = 0,
   onClearCart
 }) {
+  const navigate = useNavigate();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [hoursAlert, setHoursAlert] = useState('');
+  const isOpen = isWithinWorkingHours();
+
+  const handleCheckoutClick = () => {
+    if (totalItems <= 0) return;
+    if (!isWithinWorkingHours()) {
+      setHoursAlert(getAfterHoursMessage());
+      return;
+    }
+    setHoursAlert('');
+    navigate('/checkout');
+  };
 
   return (
     <div
+      className="sticky-card"
       style={{
         backgroundColor: 'var(--white)',
         borderRadius: 'var(--radius-lg)',
-        padding: '1.5rem',
+        padding: '1.15rem 1.25rem',
         boxShadow: 'var(--shadow-md)',
-        border: '1px solid var(--border)',
-        position: 'sticky',
-        top: 'calc(var(--navbar-height) + 1.5rem)'
+        border: '1px solid var(--border)'
       }}
     >
       <h3
         style={{
           color: 'var(--primary)',
-          fontSize: '1.25rem',
+          fontSize: '1.05rem',
           fontWeight: '800',
-          marginBottom: '1rem',
-          paddingBottom: '0.75rem',
+          marginBottom: '0.75rem',
+          paddingBottom: '0.55rem',
           borderBottom: '1px solid var(--border)'
         }}
       >
         Tóm tắt đơn hàng
       </h3>
 
-      {/* Bảng kê chi tiết từng món (Giá × Số lượng) */}
-      {items.length > 0 && (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem',
-            marginBottom: '1rem',
-            paddingBottom: '1rem',
-            borderBottom: '1px solid var(--border)',
-            maxHeight: '200px',
-            overflowY: 'auto'
-          }}
-        >
-          {items.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: '0.75rem',
-                fontSize: '0.875rem',
-                color: 'var(--text-muted)'
-              }}
-            >
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {item.name} <strong style={{ color: 'var(--primary)' }}>× {item.quantity}</strong>
-              </span>
-              <span style={{ fontWeight: '600', color: 'var(--primary)', whiteSpace: 'nowrap' }}>
-                {formatCurrency(item.price * item.quantity)}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.75rem',
-          marginBottom: '1.25rem',
-          fontSize: '0.95rem'
+          gap: '0.45rem',
+          marginBottom: '0.85rem',
+          fontSize: '0.88rem'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
-          <span>Tổng số lượng món</span>
+          <span>Số lượng món</span>
           <strong style={{ color: 'var(--primary)' }}>{totalItems} món</strong>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
-          <span>Tạm tính</span>
-          <strong style={{ color: 'var(--primary)' }}>{formatCurrency(totalPrice)}</strong>
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
-          <span>Phí chế biến tại bếp</span>
+          <span>Phí chế biến</span>
           <strong style={{ color: 'var(--status-ready)' }}>Miễn phí</strong>
         </div>
       </div>
@@ -103,83 +77,119 @@ export default function CartSummary({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          paddingTop: '1rem',
-          marginBottom: '1.5rem',
-          borderTop: '2px dashed var(--border)'
+          paddingTop: '0.7rem',
+          marginBottom: '0.9rem',
+          borderTop: '1.5px dashed var(--border)'
         }}
       >
-        <span style={{ fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary)' }}>
+        <span style={{ fontWeight: '700', fontSize: '0.95rem', color: 'var(--primary)' }}>
           Tổng thanh toán
         </span>
-        <span style={{ fontWeight: '900', fontSize: '1.45rem', color: 'var(--accent)' }}>
+        <span style={{ fontWeight: '900', fontSize: '1.25rem', color: 'var(--accent)' }}>
           {formatCurrency(totalPrice)}
         </span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <Link to="/checkout" style={{ width: '100%' }}>
-          <Button
-            variant="accent"
-            size="lg"
-            disabled={totalItems <= 0}
-            style={{ width: '100%' }}
-            icon={<ArrowRight size={18} />}
-          >
-            Tiếp tục đặt món
-          </Button>
-        </Link>
+      {/* Thông báo hiện ra ngay khi người dùng bấm Thanh toán ngoài giờ làm */}
+      {hoursAlert && (
+        <div
+          className="fade-in"
+          style={{
+            backgroundColor: 'rgba(217, 119, 6, 0.12)',
+            border: '1px solid var(--status-pending)',
+            color: 'var(--status-pending)',
+            borderRadius: 'var(--radius-sm)',
+            padding: '0.55rem 0.7rem',
+            marginBottom: '0.75rem',
+            fontSize: '0.8rem',
+            fontWeight: '700',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '0.45rem',
+            lineHeight: '1.4'
+          }}
+        >
+          <Clock size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
+          <span>{hoursAlert}</span>
+        </div>
+      )}
 
-        <Link to="/menu" style={{ width: '100%' }}>
-          <Button
-            variant="outline"
-            size="md"
-            style={{ width: '100%' }}
-            icon={<ShoppingBag size={16} />}
-          >
-            Chọn thêm món khác
-          </Button>
-        </Link>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        <Button
+          variant="accent"
+          size="md"
+          disabled={totalItems <= 0}
+          onClick={handleCheckoutClick}
+          style={{
+            width: '100%',
+            fontSize: '0.92rem',
+            ...(isOpen
+              ? {}
+              : {
+                  backgroundColor: '#9ca3af',
+                  color: 'var(--white)'
+                })
+          }}
+          icon={isOpen ? <ArrowRight size={16} /> : <Clock size={16} />}
+        >
+          Thanh toán • {formatCurrency(totalPrice)}
+        </Button>
 
-        {onClearCart && !confirmClear && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setConfirmClear(true)}
-            style={{ width: '100%', color: 'var(--status-cancelled)', marginTop: '0.25rem' }}
-            icon={<Trash2 size={15} />}
-          >
-            Xóa toàn bộ giỏ hàng
-          </Button>
-        )}
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <Link to="/menu" style={{ flex: 1 }}>
+            <Button
+              variant="outline"
+              size="sm"
+              style={{ width: '100%', fontSize: '0.82rem' }}
+              icon={<ShoppingBag size={14} />}
+            >
+              Thêm món
+            </Button>
+          </Link>
+
+          {onClearCart && !confirmClear && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setConfirmClear(true)}
+              style={{ color: 'var(--status-cancelled)', fontSize: '0.82rem', padding: '0.4rem 0.6rem' }}
+              icon={<Trash2 size={14} />}
+            >
+              Xóa giỏ
+            </Button>
+          )}
+        </div>
 
         {onClearCart && confirmClear && (
           <div
             style={{
               backgroundColor: 'rgba(220, 38, 38, 0.06)',
               border: '1px solid rgba(220, 38, 38, 0.25)',
-              borderRadius: 'var(--radius-md)',
-              padding: '0.75rem',
+              borderRadius: 'var(--radius-sm)',
+              padding: '0.6rem',
               textAlign: 'center',
-              marginTop: '0.25rem'
+              marginTop: '0.15rem'
             }}
           >
-            <p style={{ fontSize: '0.85rem', color: 'var(--status-cancelled)', marginBottom: '0.6rem', fontWeight: '600' }}>
-              Bạn chắc chắn muốn xóa toàn bộ giỏ hàng?
+            <p style={{ fontSize: '0.8rem', color: 'var(--status-cancelled)', marginBottom: '0.45rem', fontWeight: '600' }}>
+              Xóa toàn bộ giỏ hàng?
             </p>
-            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.45rem', justifyContent: 'center' }}>
               <Button
                 variant="danger"
                 size="sm"
+                style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}
                 onClick={() => {
                   onClearCart();
                   setConfirmClear(false);
                 }}
               >
-                Xác nhận xóa
+                Xóa
               </Button>
               <Button
                 variant="outline"
                 size="sm"
+                style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}
                 onClick={() => setConfirmClear(false)}
               >
                 Hủy
