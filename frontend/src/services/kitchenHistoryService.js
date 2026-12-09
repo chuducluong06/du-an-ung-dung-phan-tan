@@ -3,6 +3,7 @@ import {
   clearActiveOrders,
   setActiveOrders
 } from './orderService';
+import { apiRequest, USE_MOCK } from './api';
 
 export const KITCHEN_HISTORY_STORAGE_KEY = 'velora_dine_kitchen_history';
 
@@ -185,4 +186,39 @@ export function deleteHistoryRecord(id) {
   const next = existing.filter((r) => r.id !== id);
   saveHistory(next);
   return next;
+}
+
+/**
+ * Lấy danh sách lịch sử chốt ngày (từ PostgreSQL khi chạy Backend thật, hoặc localStorage khi chạy Mock).
+ */
+export async function fetchKitchenHistory() {
+  if (USE_MOCK) {
+    return readHistory();
+  }
+  const data = await apiRequest('/workdays', { method: 'GET' });
+  return Array.isArray(data) ? data : [];
+}
+
+/**
+ * Chốt ngày làm việc và lưu vào PostgreSQL (Backend thật) hoặc localStorage (Mock).
+ */
+export async function archiveWorkdayAsync(orders = [], note = '') {
+  if (USE_MOCK) {
+    return archiveWorkday(orders, note);
+  }
+  return await apiRequest('/workdays/close', {
+    method: 'POST',
+    body: JSON.stringify({ note: String(note || '').trim() })
+  });
+}
+
+/**
+ * Xóa 1 bản ghi lịch sử khỏi PostgreSQL (Backend thật) hoặc localStorage (Mock).
+ */
+export async function deleteHistoryRecordAsync(id) {
+  if (USE_MOCK) {
+    return deleteHistoryRecord(id);
+  }
+  await apiRequest(`/workdays/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return await fetchKitchenHistory();
 }

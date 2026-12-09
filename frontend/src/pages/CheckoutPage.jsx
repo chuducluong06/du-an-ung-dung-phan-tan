@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, AlertCircle, Clock } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -14,6 +14,9 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [isOpen, setIsOpen] = useState(() => isWithinWorkingHours());
+  const idempotencyKeyRef = useRef(
+    `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  );
 
   // Theo dõi mốc giờ đóng/mở cửa mỗi 10 giây
   useEffect(() => {
@@ -42,10 +45,12 @@ export default function CheckoutPage() {
         note: formData.note,
         diningType: formData.diningType,
         tableNumber: formData.tableNumber,
-        paymentMethod: formData.paymentMethod
+        paymentMethod: formData.paymentMethod,
+        idempotencyKey: idempotencyKeyRef.current
       });
 
       clearCart();
+      idempotencyKeyRef.current = `idem-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
       navigate(`/tracking/${createdOrder.id}`, {
         state: { justCreated: true }

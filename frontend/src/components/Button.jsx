@@ -10,41 +10,44 @@ export default function Button({
   icon = null,
   type = 'button',
   className = '',
-  style = {}
+  style = {},
+  title
 }) {
   const baseStyle = {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '0.5rem',
-    fontWeight: '600',
+    gap: '0.48rem',
+    fontWeight: '700',
+    letterSpacing: '0.01em',
     borderRadius: 'var(--radius-md)',
-    transition: 'all 0.2s ease',
     cursor: disabled || loading ? 'not-allowed' : 'pointer',
-    opacity: disabled || loading ? 0.6 : 1,
+    opacity: disabled || loading ? 0.58 : 1,
     border: 'none',
     boxShadow: 'var(--shadow-sm)'
   };
 
   const sizeStyles = {
-    sm: { padding: '0.4rem 0.8rem', fontSize: '0.875rem' },
-    md: { padding: '0.65rem 1.25rem', fontSize: '1rem' },
-    lg: { padding: '0.85rem 1.75rem', fontSize: '1.125rem' }
+    sm: { padding: '0.45rem 0.9rem', fontSize: '0.86rem' },
+    md: { padding: '0.68rem 1.3rem', fontSize: '0.96rem' },
+    lg: { padding: '0.88rem 1.75rem', fontSize: '1.04rem' }
   };
 
   const variantStyles = {
     accent: {
       backgroundColor: 'var(--accent)',
-      color: 'var(--white)'
+      color: 'var(--white)',
+      boxShadow: '0 4px 14px rgba(217, 83, 30, 0.24)'
     },
     primary: {
       backgroundColor: 'var(--primary)',
       color: 'var(--white)'
     },
     outline: {
-      backgroundColor: 'transparent',
+      backgroundColor: 'rgba(255, 253, 249, 0.72)',
       color: 'var(--primary)',
-      border: '1.5px solid var(--primary)'
+      border: '1.5px solid var(--primary)',
+      boxShadow: 'none'
     },
     danger: {
       backgroundColor: 'var(--status-cancelled)',
@@ -69,8 +72,9 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       onClick={onClick}
+      title={title}
       style={computedStyle}
-      className={`btn ${className}`}
+      className={`btn btn-${variant} ${className}`.trim()}
     >
       {loading ? (
         <span
@@ -84,7 +88,9 @@ export default function Button({
             animation: 'spin 0.8s linear infinite'
           }}
         />
-      ) : icon}
+      ) : (
+        icon
+      )}
       <span>{children}</span>
     </button>
   );

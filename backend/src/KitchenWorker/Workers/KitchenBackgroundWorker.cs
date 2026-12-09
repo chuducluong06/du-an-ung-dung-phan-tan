@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,9 @@ namespace KitchenWorker.Workers;
 
 public class KitchenBackgroundWorker : BackgroundService
 {
+    private const int MaxDeliveryAttempts = 3;
+    private readonly ConcurrentDictionary<string, int> _retryCounts = new();
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IRabbitMqPublisher _publisher;
     private readonly GoogleSheetsSyncService _sheetsSync;
@@ -77,6 +81,15 @@ public class KitchenBackgroundWorker : BackgroundService
                     cancellationToken: stoppingToken
                 );
 
+                // Hàng đợi Dead-Letter (DLQ) lưu các message lỗi quá số lần thử tối đa để không chặn FIFO
+                await channel.QueueDeclareAsync(
+                    queue: RabbitMqConstants.KitchenOrdersDeadLetterQueue,
+                    durable: true,
+                    exclusive: false,
+                    autoDelete: false,
+                    cancellationToken: stoppingToken
+                );
+
                 await channel.QueueBindAsync(
                     queue: RabbitMqConstants.KitchenOrdersQueue,
                     exchange: RabbitMqConstants.OrdersExchange,
@@ -104,15 +117,55 @@ public class KitchenBackgroundWorker : BackgroundService
                         }
 
                         await ProcessOrderAsync(evt.OrderId, stoppingToken);
+                        _retryCounts.TryRemove(evt.OrderId, out int _);
 
                         // Chỉ ACK sau khi xử lý và cập nhật Database thành công
                         await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, stoppingToken);
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError(ex, "Loi khi xu ly don hang tu RabbitMQ. Khong ACK de giu lai message.");
-                        await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true, stoppingToken);
-                        await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+                        var retryKey = rawBody.Length > 120 ? rawBody[..120] : rawBody;
+                        var attempts = _retryCounts.AddOrUpdate(retryKey, 1, (_, count) => count + 1);
+
+                        if (attempts >= MaxDeliveryAttempts)
+                        {
+                            _retryCounts.TryRemove(retryKey, out int _);
+                            _logger.LogError(
+                                ex,
+                                "Message loi {Attempts} lan lien tiep -> Chuyen sang Dead-Letter Queue '{Dlq}'.",
+                                attempts,
+                                RabbitMqConstants.KitchenOrdersDeadLetterQueue
+                            );
+
+                            var dlqPayload = JsonSerializer.Serialize(new
+                            {
+                                originalPayload = rawBody,
+                                error = ex.Message,
+                                attempts,
+                                failedAt = DateTimeOffset.UtcNow
+                            });
+                            var dlqProps = new BasicProperties { Persistent = true, ContentType = "application/json" };
+                            await channel.BasicPublishAsync(
+                                exchange: string.Empty,
+                                routingKey: RabbitMqConstants.KitchenOrdersDeadLetterQueue,
+                                mandatory: false,
+                                basicProperties: dlqProps,
+                                body: Encoding.UTF8.GetBytes(dlqPayload),
+                                cancellationToken: stoppingToken
+                            );
+                            await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, stoppingToken);
+                        }
+                        else
+                        {
+                            _logger.LogError(
+                                ex,
+                                "Loi xu ly don hang (lan {Attempt}/{Max}). Requeue lai message.",
+                                attempts,
+                                MaxDeliveryAttempts
+                            );
+                            await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true, stoppingToken);
+                            await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+                        }
                     }
                 };
 

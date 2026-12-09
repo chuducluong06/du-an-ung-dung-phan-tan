@@ -32,7 +32,7 @@ export default function FloatingCartBar() {
             transform: 'translateX(-50%)',
             zIndex: 90,
             width: 'calc(100% - 2rem)',
-            maxWidth: '490px'
+            maxWidth: '510px'
           }}
         >
           <div
@@ -40,13 +40,15 @@ export default function FloatingCartBar() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '0.6rem',
-              backgroundColor: 'var(--primary)',
+              gap: '0.65rem',
+              background: 'rgba(13, 51, 46, 0.94)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
               color: 'var(--white)',
-              padding: '0.65rem 0.9rem 0.65rem 1.05rem',
+              padding: '0.65rem 0.85rem 0.65rem 0.95rem',
               borderRadius: 'var(--radius-full)',
-              boxShadow: '0 10px 28px rgba(1, 50, 48, 0.28)',
-              border: '1.5px solid rgba(255, 106, 31, 0.55)'
+              boxShadow: '0 14px 36px rgba(7, 34, 30, 0.34)',
+              border: '1.5px solid rgba(182, 131, 58, 0.65)'
             }}
           >
             <Link
@@ -55,7 +57,7 @@ export default function FloatingCartBar() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.6rem',
+                gap: '0.65rem',
                 minWidth: 0,
                 flex: 1,
                 color: 'inherit'
@@ -63,31 +65,33 @@ export default function FloatingCartBar() {
             >
               <div
                 style={{
-                  backgroundColor: 'var(--accent)',
+                  background: 'linear-gradient(135deg, #E2622D 0%, #BA4214 100%)',
                   color: 'var(--white)',
-                  width: '32px',
-                  height: '32px',
+                  width: '36px',
+                  height: '36px',
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontWeight: '800',
-                  fontSize: '0.88rem',
-                  flexShrink: 0
+                  fontSize: '0.92rem',
+                  flexShrink: 0,
+                  boxShadow: '0 3px 10px rgba(217, 83, 30, 0.4)'
                 }}
               >
                 {totalItems}
               </div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '0.74rem', color: '#b5c9c7', lineHeight: '1.1' }}>
-                  Giỏ hàng
+                <div style={{ fontSize: '0.73rem', color: '#C9B799', lineHeight: '1.15', fontWeight: '600' }}>
+                  Món đã chọn
                 </div>
                 <div
                   style={{
-                    fontSize: '0.96rem',
+                    fontSize: '1.02rem',
                     fontWeight: '800',
                     color: 'var(--white)',
-                    whiteSpace: 'nowrap'
+                    whiteSpace: 'nowrap',
+                    fontVariantNumeric: 'tabular-nums'
                   }}
                 >
                   {formatCurrency(totalPrice)}
@@ -95,17 +99,17 @@ export default function FloatingCartBar() {
               </div>
             </Link>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.42rem', flexShrink: 0 }}>
               <Link
                 to="/cart"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.3rem',
-                  backgroundColor: 'transparent',
+                  gap: '0.32rem',
+                  backgroundColor: 'rgba(255, 253, 249, 0.08)',
                   color: 'var(--white)',
-                  border: '1px solid rgba(255, 255, 255, 0.28)',
-                  padding: '0.42rem 0.72rem',
+                  border: '1px solid rgba(255, 253, 249, 0.25)',
+                  padding: '0.46rem 0.8rem',
                   borderRadius: 'var(--radius-full)',
                   fontSize: '0.82rem',
                   fontWeight: '700',
@@ -121,14 +125,15 @@ export default function FloatingCartBar() {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.32rem',
-                  backgroundColor: 'var(--accent)',
+                  gap: '0.35rem',
+                  background: 'linear-gradient(135deg, #E2622D 0%, #C64616 100%)',
                   color: 'var(--white)',
-                  padding: '0.44rem 0.88rem',
+                  padding: '0.48rem 0.95rem',
                   borderRadius: 'var(--radius-full)',
                   fontSize: '0.84rem',
                   fontWeight: '800',
-                  whiteSpace: 'nowrap'
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 4px 12px rgba(217, 83, 30, 0.35)'
                 }}
               >
                 <span>Đặt ngay</span>
@@ -145,18 +150,18 @@ export default function FloatingCartBar() {
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Lên đầu trang"
           title="Lên đầu trang"
-          className="fade-in"
+          className="fade-in btn"
           style={{
             position: 'fixed',
             bottom: '22px',
             right: '20px',
             zIndex: 85,
-            width: '42px',
-            height: '42px',
+            width: '44px',
+            height: '44px',
             borderRadius: '50%',
             backgroundColor: 'var(--white)',
             color: 'var(--primary)',
-            border: '1.5px solid var(--border)',
+            border: '1.5px solid var(--border-strong)',
             boxShadow: 'var(--shadow-md)',
             display: 'flex',
             alignItems: 'center',

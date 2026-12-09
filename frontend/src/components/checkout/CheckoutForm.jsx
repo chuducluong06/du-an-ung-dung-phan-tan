@@ -18,6 +18,7 @@ import CustomerForm from './CustomerForm';
 import Button from '../Button';
 import { formatCurrency } from '../../data/menuData';
 import { ORDERS_STORAGE_KEY } from '../../services/orderService';
+import { getScannedTable } from '../../utils/tableSession';
 
 const RECENT_CUSTOMERS_KEY = 'velora_dine_recent_customers';
 const CUSTOMER_TTL_MS = 3 * 60 * 60 * 1000; // Lưu danh sách khách đã đặt trong vòng 3 tiếng
@@ -163,8 +164,9 @@ export default function CheckoutForm({
     phone: '',
     note: ''
   });
+  const scannedTable = getScannedTable();
   const [diningType, setDiningType] = useState('dine_in'); // 'dine_in' | 'takeaway'
-  const [tableNumber, setTableNumber] = useState('');
+  const [tableNumber, setTableNumber] = useState(() => scannedTable);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [errors, setErrors] = useState({});
   const [copiedStk, setCopiedStk] = useState(false);
@@ -514,6 +516,21 @@ export default function CheckoutForm({
               }}
             >
               Số bàn <span style={{ color: 'var(--status-cancelled)' }}>*</span>
+              {scannedTable && tableNumber.trim() === scannedTable && (
+                <span
+                  style={{
+                    marginLeft: '0.45rem',
+                    fontSize: '0.72rem',
+                    fontWeight: '700',
+                    color: 'var(--status-ready)',
+                    backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                    padding: '1px 7px',
+                    borderRadius: 'var(--radius-full)'
+                  }}
+                >
+                  Tự điền từ mã QR
+                </span>
+              )}
             </label>
             <input
               id="table-number"

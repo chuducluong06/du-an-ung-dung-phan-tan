@@ -6,67 +6,95 @@ export default function Footer() {
   return (
     <footer
       style={{
-        backgroundColor: 'var(--primary)',
+        background: 'linear-gradient(180deg, #0D332E 0%, #07221E 100%)',
         color: 'var(--white)',
-        paddingTop: '2.5rem',
-        paddingBottom: '1.5rem',
-        marginTop: 'auto',
-        borderTop: '1px solid rgba(255, 255, 255, 0.1)'
+        marginTop: 'auto'
       }}
     >
-      <div className="container">
+      {/* Dải họa tiết thổ cẩm viền trên chân trang */}
+      <div className="brocade-strip" aria-hidden="true" />
+
+      <div className="container" style={{ paddingTop: '2.75rem', paddingBottom: '1.75rem' }}>
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '2rem',
-            marginBottom: '2rem'
+            gap: '2.25rem',
+            marginBottom: '2.25rem'
           }}
         >
           {/* Cột 1: Thương hiệu */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.85rem' }}>
               <div
                 style={{
-                  backgroundColor: 'var(--accent)',
-                  padding: '5px',
-                  borderRadius: '6px'
+                  background: 'linear-gradient(135deg, #E2622D 0%, #BA4214 100%)',
+                  padding: '7px',
+                  borderRadius: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
                 }}
               >
                 <UtensilsCrossed size={18} color="var(--white)" />
               </div>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: '800' }}>BẾP TÂY BẮC</h3>
+              <div>
+                <h3 className="font-display" style={{ fontSize: '1.2rem', fontWeight: '800', lineHeight: 1.1 }}>
+                  BẾP <span style={{ color: '#F59A5B' }}>TÂY BẮC</span>
+                </h3>
+                <span style={{ fontSize: '0.68rem', letterSpacing: '0.14em', color: '#C9B799', textTransform: 'uppercase' }}>
+                  Thu Lũm • Lai Châu
+                </span>
+              </div>
             </div>
-            <p style={{ color: '#b5c9c7', fontSize: '0.9rem', lineHeight: '1.6' }}>
-              Mang trọn hương vị đặc sản núi rừng Tây Bắc thơm lừng mắc khén, hạt dổi đến từng bàn ăn — đặt món trực tuyến và theo dõi tiến độ ngay tại bếp.
+            <p style={{ color: '#BED0CD', fontSize: '0.9rem', lineHeight: '1.68' }}>
+              Mang trọn hương vị đặc sản núi rừng Tây Bắc thơm lừng mắc khén, hạt dổi đến từng bàn ăn — đặt món trực tuyến và theo dõi tiến độ nấu nóng hổi ngay tại bếp.
             </p>
           </div>
 
           {/* Cột 2: Khám phá nhanh */}
           <div>
-            <h4 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.75rem', color: 'var(--accent)' }}>
+            <h4
+              style={{
+                fontSize: '0.85rem',
+                fontWeight: '700',
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                marginBottom: '0.85rem',
+                color: '#E7BA73'
+              }}
+            >
               Khám phá
             </h4>
-            <ul style={{ listStyle: 'none', color: '#b5c9c7', fontSize: '0.9rem', lineHeight: '2' }}>
-              <li><Link to="/" style={{ color: '#b5c9c7' }}>Trang chủ</Link></li>
-              <li><Link to="/menu" style={{ color: '#b5c9c7' }}>Thực đơn hôm nay</Link></li>
-              <li><Link to="/cart" style={{ color: '#b5c9c7' }}>Giỏ hàng của bạn</Link></li>
-              <li><Link to="/tracking" style={{ color: '#b5c9c7' }}>Tra cứu đơn hàng</Link></li>
+            <ul style={{ listStyle: 'none', color: '#BED0CD', fontSize: '0.9rem', lineHeight: '2.15' }}>
+              <li><Link to="/" style={{ color: '#BED0CD' }}>Trang chủ</Link></li>
+              <li><Link to="/menu" style={{ color: '#BED0CD' }}>Thực đơn đặc sản hôm nay</Link></li>
+              <li><Link to="/cart" style={{ color: '#BED0CD' }}>Giỏ hàng của bạn</Link></li>
+              <li><Link to="/tracking" style={{ color: '#BED0CD' }}>Tra cứu tiến độ đơn</Link></li>
             </ul>
           </div>
 
           {/* Cột 3: Giờ mở cửa & Liên hệ */}
           <div>
-            <h4 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.75rem', color: 'var(--accent)' }}>
+            <h4
+              style={{
+                fontSize: '0.85rem',
+                fontWeight: '700',
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                marginBottom: '0.85rem',
+                color: '#E7BA73'
+              }}
+            >
               Thông tin nhà hàng
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', color: '#b5c9c7', fontSize: '0.875rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Clock size={15} color="var(--accent)" />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', color: '#BED0CD', fontSize: '0.88rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                <Clock size={15} color="#F59A5B" />
                 <span>Mở cửa: 08:00 – 22:00 (Thứ 2 – Chủ Nhật)</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Phone size={15} color="var(--accent)" />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                <Phone size={15} color="#F59A5B" />
                 <span>Hotline đặt món: 1900 6868</span>
               </div>
               <a
@@ -77,15 +105,16 @@ export default function Footer() {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
-                  color: '#b5c9c7',
+                  gap: '0.55rem',
+                  color: '#BED0CD',
                   textDecoration: 'underline',
-                  textUnderlineOffset: '3px'
+                  textUnderlineOffset: '3px',
+                  width: 'fit-content'
                 }}
               >
-                <MapPin size={15} color="var(--accent)" />
+                <MapPin size={15} color="#F59A5B" />
                 <span>Thu Lũm, Lai Châu, Việt Nam</span>
-                <ExternalLink size={12} color="var(--accent)" />
+                <ExternalLink size={12} color="#F59A5B" />
               </a>
             </div>
           </div>
@@ -95,13 +124,20 @@ export default function Footer() {
         <div
           style={{
             paddingTop: '1.25rem',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-            textAlign: 'center',
-            fontSize: '0.85rem',
-            color: '#8faea9'
+            borderTop: '1px solid rgba(255, 253, 249, 0.1)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
+            fontSize: '0.84rem',
+            color: '#9AB2AE'
           }}
         >
-          © 2026 BẾP TÂY BẮC • Phát triển bởi Chu Đức Lương.
+          <span>© 2026 BẾP TÂY BẮC • Phát triển bởi Chu Đức Lương.</span>
+          <span style={{ color: '#C9B799', fontSize: '0.8rem' }}>
+            Hương vị núi rừng • Phục vụ nóng hổi tại bàn
+          </span>
         </div>
       </div>
     </footer>

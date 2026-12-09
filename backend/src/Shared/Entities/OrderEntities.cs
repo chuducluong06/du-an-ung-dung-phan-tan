@@ -150,3 +150,38 @@ public class AppSetting
     [Column("updated_at")]
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
+
+[Table("workday_archives")]
+public class WorkdayArchive
+{
+    [Key]
+    [MaxLength(40)]
+    [Column("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(120)]
+    [Column("date_label")]
+    public string DateLabel { get; set; } = string.Empty;
+
+    [Column("closed_at")]
+    public DateTimeOffset ClosedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    [Column("note")]
+    public string Note { get; set; } = string.Empty;
+
+    [Column("total_orders")]
+    public int TotalOrders { get; set; }
+
+    [Column("ready_count")]
+    public int ReadyCount { get; set; }
+
+    [Column("cancelled_count")]
+    public int CancelledCount { get; set; }
+
+    [Column("revenue", TypeName = "numeric(12,2)")]
+    public decimal Revenue { get; set; }
+
+    [Column("orders_json")]
+    public string OrdersJson { get; set; } = "[]";
+}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { X, Clock, User, Phone, FileText, Receipt } from 'lucide-react';
+import { X, Clock, User, Phone, FileText, Receipt, Printer } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import Button from '../Button';
 import { formatCurrency } from '../../data/menuData';
@@ -10,6 +10,7 @@ export default function OrderDetail({ order, onClose, actions = null }) {
 
   return createPortal(
     <div
+      className="kitchen-ticket-print-overlay"
       onClick={onClose}
       style={{
         position: 'fixed',
@@ -24,7 +25,7 @@ export default function OrderDetail({ order, onClose, actions = null }) {
       }}
     >
       <div
-        className="fade-in"
+        className="fade-in kitchen-ticket-card"
         onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: 'var(--white)',
@@ -37,6 +38,19 @@ export default function OrderDetail({ order, onClose, actions = null }) {
           border: '1px solid var(--border)'
         }}
       >
+        {/* Tiêu đề khi in phiếu nhiệt */}
+        <div
+          className="print-only"
+          style={{
+            textAlign: 'center',
+            padding: '0.75rem 1rem 0.5rem',
+            borderBottom: '1px dashed #000000'
+          }}
+        >
+          <div style={{ fontWeight: '900', fontSize: '1.05rem' }}>BẾP TÂY BẮC</div>
+          <div style={{ fontSize: '0.78rem' }}>Thu Lũm, Lai Châu • Phiếu Bếp / Hóa Đơn</div>
+        </div>
+
         {/* Header Modal */}
         <div
           style={{
@@ -56,6 +70,7 @@ export default function OrderDetail({ order, onClose, actions = null }) {
           </div>
           <button
             type="button"
+            className="no-print"
             onClick={onClose}
             aria-label="Đóng chi tiết"
             style={{
@@ -210,11 +225,25 @@ export default function OrderDetail({ order, onClose, actions = null }) {
           </div>
 
           {/* Footer hành động */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
-            {actions}
-            <Button variant="outline" size="md" onClick={onClose}>
-              Đóng
+          <div
+            className="no-print"
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}
+          >
+            <Button
+              variant="outline"
+              size="md"
+              icon={<Printer size={16} />}
+              onClick={() => window.print()}
+            >
+              In phiếu bếp
             </Button>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+              {actions}
+              <Button variant="outline" size="md" onClick={onClose}>
+                Đóng
+              </Button>
+            </div>
           </div>
         </div>
       </div>

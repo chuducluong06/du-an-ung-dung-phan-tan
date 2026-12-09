@@ -21,6 +21,7 @@ import StatusBadge, { STATUS_META } from '../components/kitchen/StatusBadge';
 import { getOrder, getOrders, ORDERS_STORAGE_KEY } from '../services/orderService';
 import { USE_MOCK } from '../services/api';
 import { subscribeOrderUpdates } from '../services/websocket';
+import { estimateOrderEta } from '../utils/prepTimeUtils';
 import { useCart } from '../context/CartContext';
 import { formatCurrency } from '../data/menuData';
 
@@ -130,9 +131,10 @@ function OrderProgressBar({ status }) {
 
               {/* Vòng tròn trạng thái */}
               <div
+                className={isCurrent ? 'pulse-ring' : ''}
                 style={{
-                  width: '44px',
-                  height: '44px',
+                  width: '48px',
+                  height: '48px',
                   borderRadius: '50%',
                   backgroundColor: isCurrent
                     ? 'var(--accent)'
@@ -140,16 +142,16 @@ function OrderProgressBar({ status }) {
                     ? 'var(--primary)'
                     : 'var(--white)',
                   color: isReached ? 'var(--white)' : 'var(--text-muted)',
-                  border: isReached ? 'none' : '2px solid var(--border)',
+                  border: isReached ? 'none' : '2px solid var(--border-strong)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  marginBottom: '0.65rem',
-                  boxShadow: isCurrent ? '0 0 0 5px rgba(255, 106, 31, 0.2)' : 'var(--shadow-sm)',
+                  marginBottom: '0.7rem',
+                  boxShadow: isCurrent ? '0 0 0 6px rgba(217, 83, 30, 0.18)' : 'var(--shadow-sm)',
                   transition: 'all 0.3s ease'
                 }}
               >
-                <StepIcon size={20} />
+                <StepIcon size={21} />
               </div>
 
               <div
@@ -198,6 +200,12 @@ export default function TrackingPage() {
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   const loadTrackingData = useCallback(async () => {
     setLoading(true);
@@ -286,20 +294,35 @@ export default function TrackingPage() {
       {/* Khung tìm kiếm mã đơn */}
       <div
         style={{
-          backgroundColor: 'var(--white)',
-          padding: '2rem',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: 'var(--shadow-sm)',
-          border: '1px solid var(--border)',
-          marginBottom: '1.5rem',
+          background: 'linear-gradient(135deg, #FFFDF9 0%, #FAF3E6 100%)',
+          padding: '2.15rem 2rem',
+          borderRadius: 'var(--radius-xl)',
+          boxShadow: 'var(--shadow-md)',
+          border: '1px solid rgba(182, 131, 58, 0.3)',
+          marginBottom: '1.65rem',
           textAlign: 'center'
         }}
       >
-        <h1 style={{ color: 'var(--primary)', marginBottom: '0.5rem', fontSize: '1.85rem', fontWeight: '800' }}>
-          🔍 Tra Cứu & Theo Dõi Đơn Hàng
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+            color: 'var(--accent)',
+            fontSize: '0.76rem',
+            fontWeight: '700',
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            marginBottom: '0.4rem'
+          }}
+        >
+          <Search size={14} /> Cập nhật trực tiếp từ bếp
+        </div>
+        <h1 style={{ color: 'var(--primary)', marginBottom: '0.5rem', fontSize: 'clamp(1.65rem, 3vw, 2.1rem)', fontWeight: '800' }}>
+          Tra Cứu & Theo Dõi Đơn Hàng
         </h1>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '1.25rem', fontSize: '0.95rem' }}>
-          Nhập mã đơn hàng (VD: <strong>ORD-0001</strong>) để theo dõi tiến trình chế biến tại bếp.
+        <p style={{ color: 'var(--text-muted)', marginBottom: '1.35rem', fontSize: '0.95rem' }}>
+          Nhập mã đơn hàng (VD: <strong style={{ color: 'var(--primary)' }}>ORD-0001</strong>) để theo dõi tiến trình chế biến và giờ dự kiến ra món.
         </p>
 
         <form
@@ -447,6 +470,56 @@ export default function TrackingPage() {
 
           {/* Thanh tiến trình trạng thái */}
           <OrderProgressBar status={order.status} />
+
+          {/* Thời gian dự kiến hoàn thành (ETA) */}
+          {(() => {
+            const eta = estimateOrderEta(order, recentOrders, nowMs);
+            if (!eta || eta.cancelled) return null;
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '0.85rem 1.1rem',
+                  borderRadius: 'var(--radius-md)',
+                  marginBottom: '1.25rem',
+                  backgroundColor: eta.done
+                    ? 'rgba(22, 163, 74, 0.08)'
+                    : 'rgba(255, 106, 31, 0.08)',
+                  border: `1.5px solid ${
+                    eta.done ? 'var(--status-ready)' : 'rgba(255, 106, 31, 0.45)'
+                  }`
+                }}
+              >
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    backgroundColor: eta.done ? 'var(--status-ready)' : 'var(--accent)',
+                    color: 'var(--white)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}
+                >
+                  {eta.done ? <CheckCircle2 size={18} /> : <Clock size={18} />}
+                </div>
+                <div>
+                  <div style={{ fontWeight: '800', fontSize: '0.94rem', color: 'var(--primary)' }}>
+                    {eta.headline}
+                  </div>
+                  {eta.subtext && (
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {eta.subtext}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Thông tin khách hàng */}
           <div

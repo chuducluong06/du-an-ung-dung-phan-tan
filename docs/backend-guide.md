@@ -1,10 +1,10 @@
 # Hướng Dẫn Chạy & Kiểm Thử Backend (.NET 10)
 
 Hệ thống Backend của **Bếp Tây Bắc** gồm 4 project trong `backend/OrderProcessingSystem.sln`:
-- **`Shared`**: Entity PostgreSQL, `AppDbContext`, `MenuSeeder` (12 món Tây Bắc), `OrderStatuses`, `EventContracts`, `RabbitMqPublisher`.
-- **`OrderApi`** (Port `5000`): ASP.NET Core Minimal API cung cấp REST API và phát sự kiện RabbitMQ.
-- **`KitchenWorker`** (Port `5002`): BackgroundService tiêu thụ `kitchen.orders.queue`, xử lý tuần tự (FIFO), cập nhật PostgreSQL và phát `OrderStatusChanged`.
-- **`NotificationService`** (Port `5001`): SignalR / WebSocket service nhận `OrderStatusChanged` và đẩy thông báo realtime về Client (hoàn thiện chi tiết ở Tuần 4).
+- **`Shared`**: Entity PostgreSQL, `AppDbContext`, `MenuSeeder` (16 món Lai Châu / Tây Bắc), `OrderStatuses`, `EventContracts`, `RabbitMqPublisher`, `GoogleSheetsSyncService`.
+- **`OrderApi`** (Dev: `5000` / Docker: `5100`): ASP.NET Core Minimal API cung cấp REST API và phát sự kiện RabbitMQ.
+- **`KitchenWorker`** (Dev: `5002` / Docker: `5102`): BackgroundService tiêu thụ `kitchen.orders.queue`, xử lý tuần tự (FIFO), cập nhật PostgreSQL và phát `OrderStatusChanged`.
+- **`NotificationService`** (Dev: `5001` / Docker: `5101`): SignalR / WebSocket service nhận `OrderCreated` & `OrderStatusChanged` từ RabbitMQ và đẩy thông báo realtime về Client.
 
 ---
 
@@ -14,7 +14,7 @@ Hệ thống Backend của **Bếp Tây Bắc** gồm 4 project trong `backend/O
 - **PostgreSQL 16+** chạy tại `localhost:5432` (database `bep_tay_bac`, user `postgres`, password `postgres` — hoặc cấu hình trong `appsettings.json` / biến môi trường).
 - **RabbitMQ 3/4 Management** chạy tại `localhost:5672` (Management UI: `http://localhost:15672`, tài khoản mặc định `guest` / `guest`).
 
-*(Sang Ngày 27, toàn bộ PostgreSQL, RabbitMQ và 4 service sẽ được khởi chạy tự động bằng 1 lệnh `docker compose up --build`.)*
+*(Với Docker, toàn bộ PostgreSQL, RabbitMQ, 3 service .NET và Frontend Nginx được khởi chạy tự động bằng 1 lệnh `docker compose up -d --build`.)*
 
 ---
 
@@ -26,7 +26,7 @@ Mở 3 cửa sổ terminal riêng biệt tại thư mục gốc dự án:
 ```bash
 dotnet run --project backend/src/OrderApi
 ```
-Khi khởi động, `OrderApi` tự động tạo 4 bảng (`customers`, `menu_items`, `orders`, `order_items`) và seed đủ 12 món đặc sản Tây Bắc.
+Khi khởi động, `OrderApi` tự động tạo 5 bảng (`customers`, `menu_items`, `orders`, `order_items`, `app_settings`) và seed đủ 16 món đặc sản Lai Châu / Tây Bắc.
 
 **Terminal 2 — KitchenWorker (Port 5002):**
 ```bash
@@ -47,7 +47,7 @@ dotnet run --project backend/src/NotificationService
 # 1. Kiểm tra Health Check
 Invoke-RestMethod http://localhost:5000/health
 
-# 2. Lấy thực đơn 12 món Tây Bắc
+# 2. Lấy thực đơn 16 món Lai Châu / Tây Bắc
 Invoke-RestMethod http://localhost:5000/menu
 
 # 3. Tạo đơn mới (OrderApi lưu PostgreSQL & phát OrderCreated lên RabbitMQ)

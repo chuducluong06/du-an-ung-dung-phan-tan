@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Flame,
@@ -13,6 +13,7 @@ import KitchenHeader from '../components/kitchen/KitchenHeader';
 import OrderColumn from '../components/kitchen/OrderColumn';
 import OrderDetail from '../components/kitchen/OrderDetail';
 import SheetsSyncModal from '../components/kitchen/SheetsSyncModal';
+import TableQrModal from '../components/kitchen/TableQrModal';
 import Button from '../components/Button';
 import Loading from '../components/Loading';
 import ErrorState from '../components/ErrorState';
@@ -23,8 +24,10 @@ import {
 } from '../services/kitchenService';
 import {
   archiveWorkday,
+  archiveWorkdayAsync,
   archivePastDayOrders,
   getKitchenHistory,
+  fetchKitchenHistory,
   calculateCompletedRevenue
 } from '../services/kitchenHistoryService';
 import { ORDER_STATUSES, ORDERS_STORAGE_KEY } from '../services/orderService';
@@ -32,6 +35,11 @@ import { USE_MOCK } from '../services/api';
 import { subscribeKitchenUpdates } from '../services/websocket';
 import { getSheetsConfig } from '../services/sheetsSyncService';
 import { isWithinWorkingHours, getWorkingHoursText } from '../utils/kitchenHours';
+import {
+  isKitchenSoundEnabled,
+  setKitchenSoundEnabled,
+  playNewOrderChime
+} from '../utils/soundAlert';
 import { matchesSearch } from '../utils/textUtils';
 import { formatCurrency } from '../data/menuData';
 
@@ -76,14 +84,54 @@ export default function KitchenDashboard() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showCloseDayModal, setShowCloseDayModal] = useState(false);
   const [showSheetsModal, setShowSheetsModal] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [sheetsEnabled, setSheetsEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => isKitchenSoundEnabled());
   const [dayNote, setDayNote] = useState('');
   const [toast, setToast] = useState('');
   const [isWorkingHours, setIsWorkingHours] = useState(() => isWithinWorkingHours());
+  const knownOrderIdsRef = useRef(null);
+
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    setKitchenSoundEnabled(next);
+    if (next) {
+      playNewOrderChime();
+    }
+  };
+
+  const notifyIfNewPendingOrder = useCallback(
+    (incomingOrders) => {
+      if (!Array.isArray(incomingOrders)) return;
+      if (knownOrderIdsRef.current === null) {
+        knownOrderIdsRef.current = new Set(incomingOrders.map((o) => o.id));
+        return;
+      }
+
+      let foundNewPending = false;
+      incomingOrders.forEach((o) => {
+        if (!knownOrderIdsRef.current.has(o.id)) {
+          knownOrderIdsRef.current.add(o.id);
+          if (o.status === ORDER_STATUSES.PENDING) {
+            foundNewPending = true;
+          }
+        }
+      });
+
+      if (foundNewPending && isKitchenSoundEnabled()) {
+        playNewOrderChime();
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     getSheetsConfig()
       .then((cfg) => setSheetsEnabled(Boolean(cfg?.enabled && cfg?.webhookUrl)))
+      .catch(() => {});
+    fetchKitchenHistory()
+      .then((list) => setHistoryCount(list.length))
       .catch(() => {});
   }, []);
 
@@ -153,6 +201,7 @@ export default function KitchenDashboard() {
     try {
       const latest = await getKitchenOrders();
       const { handled, remainingOrders } = tryAutoCloseWorkday(latest);
+      notifyIfNewPendingOrder(remainingOrders);
       if (!handled) {
         setOrders(remainingOrders);
         setHistoryCount(getKitchenHistory().length);
@@ -165,12 +214,13 @@ export default function KitchenDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [tryAutoCloseWorkday]);
+  }, [tryAutoCloseWorkday, notifyIfNewPendingOrder]);
 
   const refreshOrdersSilently = useCallback(async () => {
     try {
       const latest = await getKitchenOrders();
       const { handled, remainingOrders } = tryAutoCloseWorkday(latest);
+      notifyIfNewPendingOrder(remainingOrders);
       if (!handled) {
         setOrders(remainingOrders);
         setHistoryCount(getKitchenHistory().length);
@@ -181,7 +231,7 @@ export default function KitchenDashboard() {
     } catch {
       // Bỏ qua lỗi làm mới nền
     }
-  }, [tryAutoCloseWorkday]);
+  }, [tryAutoCloseWorkday, notifyIfNewPendingOrder]);
 
   useEffect(() => {
     loadOrders();
@@ -256,14 +306,15 @@ export default function KitchenDashboard() {
     }
   };
 
-  const handleConfirmCloseDay = () => {
+  const handleConfirmCloseDay = async () => {
     try {
-      const record = archiveWorkday(orders, dayNote);
+      const record = await archiveWorkdayAsync(orders, dayNote);
       setOrders([]);
       setSelectedOrder(null);
       setDayNote('');
       setShowCloseDayModal(false);
-      setHistoryCount(getKitchenHistory().length);
+      const updatedHistory = await fetchKitchenHistory().catch(() => getKitchenHistory());
+      setHistoryCount(updatedHistory.length);
       setToast(`Đã chốt ngày (${record.id}) và lưu vào Lịch sử!`);
     } catch (err) {
       setToast(err?.message || 'Không thể chốt ngày làm việc.');
@@ -414,7 +465,10 @@ export default function KitchenDashboard() {
         onRefresh={loadOrders}
         onOpenCloseDay={() => setShowCloseDayModal(true)}
         onOpenSheetsModal={() => setShowSheetsModal(true)}
+        onOpenQrModal={() => setShowQrModal(true)}
         sheetsEnabled={sheetsEnabled}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
       />
 
       {/* Thông báo trạng thái sau giờ làm việc (22:00) */}
@@ -620,6 +674,12 @@ export default function KitchenDashboard() {
         orders={orders}
         onToast={setToast}
         onConfigSaved={(cfg) => setSheetsEnabled(Boolean(cfg?.enabled && cfg?.webhookUrl))}
+      />
+
+      {/* Modal sinh & in mã QR từng bàn */}
+      <TableQrModal
+        isOpen={showQrModal}
+        onClose={() => setShowQrModal(false)}
       />
 
       {toast && (

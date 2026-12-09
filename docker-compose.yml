@@ -56,6 +56,8 @@ services:
       Cors__AllowedOrigins__0: http://localhost:3080
       Cors__AllowedOrigins__1: http://localhost:3000
       Kitchen__EnforceWorkingHours: ${KITCHEN_ENFORCE_HOURS:-false}
+      Kitchen__Pin: ${KITCHEN_PIN:-1706}
+      Kitchen__AuthSecret: ${KITCHEN_AUTH_SECRET:-}
     depends_on:
       postgres:
         condition: service_healthy

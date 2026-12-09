@@ -39,5 +39,6 @@ public static class RabbitMqConstants
     public const string OrderCreatedRoutingKey = "order.created";
     public const string OrderStatusChangedRoutingKey = "order.status.changed";
     public const string KitchenOrdersQueue = "kitchen.orders.queue";
+    public const string KitchenOrdersDeadLetterQueue = "kitchen.orders.dlq";
     public const string NotificationStatusQueue = "notification.order-status.queue";
 }

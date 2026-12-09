@@ -6,7 +6,8 @@ import {
   FileText,
   Eye,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  AlertTriangle
 } from 'lucide-react';
 import Button from '../Button';
 import { formatCurrency } from '../../data/menuData';
@@ -18,11 +19,21 @@ export default function OrderCard({
   quickAction = null
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [dropdownStyle, setDropdownStyle] = useState({
     top: 'calc(100% + 6px)',
     maxHeight: '260px'
   });
   const cardRef = useRef(null);
+
+  const isActiveTicket = order.status === 'Pending' || order.status === 'Preparing';
+
+  // Cập nhật thời gian chờ mỗi 30 giây cho đơn đang mở (KDS aging indicator)
+  useEffect(() => {
+    if (!isActiveTicket) return undefined;
+    const timer = setInterval(() => setNowMs(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [isActiveTicket]);
 
   // Tự đóng dropdown khi bấm ra ngoài
   useEffect(() => {
@@ -42,7 +53,6 @@ export default function OrderCard({
       const columnEl = cardRef.current.closest('.order-column');
       const colRect = columnEl ? columnEl.getBoundingClientRect() : null;
 
-      // Tính khoảng trống thực tế bên dưới và bên trên (bên trong khung card trắng, dưới tiêu đề cột)
       const colTopLimit = colRect ? colRect.top + 64 : 80;
       const colBottomLimit = colRect ? colRect.bottom - 12 : window.innerHeight - 16;
 
@@ -67,6 +77,14 @@ export default function OrderCard({
     setExpanded((prev) => !prev);
   };
 
+  const createdMs = new Date(order.createdAt).getTime();
+  const elapsedMinutes = Number.isFinite(createdMs)
+    ? Math.max(0, Math.floor((nowMs - createdMs) / 60000))
+    : 0;
+
+  const isUrgent = isActiveTicket && elapsedMinutes >= 20;
+  const isWarning = isActiveTicket && elapsedMinutes >= 10 && elapsedMinutes < 20;
+
   const createdTime = new Date(order.createdAt).toLocaleTimeString('vi-VN', {
     hour: '2-digit',
     minute: '2-digit'
@@ -77,6 +95,22 @@ export default function OrderCard({
     0
   );
 
+  const ticketBorderColor = expanded
+    ? 'var(--accent)'
+    : isUrgent
+    ? 'rgba(200, 30, 30, 0.55)'
+    : isWarning
+    ? 'rgba(201, 106, 10, 0.5)'
+    : 'var(--border)';
+
+  const ticketBgColor = expanded
+    ? 'rgba(217, 83, 30, 0.1)'
+    : isUrgent
+    ? 'rgba(200, 30, 30, 0.06)'
+    : isWarning
+    ? 'rgba(201, 106, 10, 0.06)'
+    : 'var(--surface)';
+
   return (
     <div
       ref={cardRef}
@@ -86,16 +120,16 @@ export default function OrderCard({
         zIndex: expanded ? 40 : 1
       }}
     >
-      {/* Hàng mã đơn gọn gàng 1 dòng kèm nút xử lý nhanh 1 chạm */}
+      {/* Hàng mã đơn KDS gọn gàng 1 dòng kèm cảnh báo chờ lâu + nút xử lý nhanh 1 chạm */}
       <div
         style={{
           width: '100%',
-          padding: '0.45rem 0.6rem',
+          padding: '0.45rem 0.52rem',
           display: 'flex',
           alignItems: 'center',
-          gap: '0.4rem',
-          backgroundColor: expanded ? 'rgba(255, 106, 31, 0.1)' : 'var(--background)',
-          border: `1px solid ${expanded ? 'var(--accent)' : 'var(--border)'}`,
+          gap: '0.35rem',
+          backgroundColor: ticketBgColor,
+          border: `1.5px solid ${ticketBorderColor}`,
           borderRadius: 'var(--radius-md)',
           boxShadow: expanded ? 'var(--shadow-md)' : 'var(--shadow-sm)',
           transition: 'all 0.2s ease'
@@ -108,11 +142,11 @@ export default function OrderCard({
           style={{
             flex: 1,
             minWidth: 0,
-            padding: '0.2rem 0.25rem',
+            padding: '0.18rem 0.12rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '0.45rem',
+            gap: '0.3rem',
             textAlign: 'left',
             cursor: 'pointer',
             backgroundColor: 'transparent',
@@ -121,34 +155,55 @@ export default function OrderCard({
         >
           <strong
             style={{
-              color: 'var(--primary)',
-              fontSize: '0.92rem',
+              color: isUrgent ? 'var(--status-cancelled)' : 'var(--primary)',
+              fontSize: '0.84rem',
               fontWeight: '800',
               whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
+              flexShrink: 0,
+              fontVariantNumeric: 'tabular-nums'
             }}
           >
             {order.id}
           </strong>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.26rem', flexShrink: 0 }}>
+            {(isUrgent || isWarning) && (
+              <span
+                title={`Đơn đã chờ ${elapsedMinutes} phút`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '2px',
+                  fontSize: '0.68rem',
+                  fontWeight: '800',
+                  padding: '1px 5px',
+                  borderRadius: 'var(--radius-full)',
+                  backgroundColor: isUrgent ? 'rgba(200, 30, 30, 0.14)' : 'rgba(201, 106, 10, 0.15)',
+                  color: isUrgent ? 'var(--status-cancelled)' : 'var(--status-pending)',
+                  whiteSpace: 'nowrap',
+                  fontVariantNumeric: 'tabular-nums'
+                }}
+              >
+                <AlertTriangle size={10} /> {elapsedMinutes}p
+              </span>
+            )}
             <span
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '3px',
-                fontSize: '0.76rem',
+                gap: '2px',
+                fontSize: '0.72rem',
                 color: 'var(--text-muted)',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                fontVariantNumeric: 'tabular-nums'
               }}
             >
-              <Clock size={12} /> {createdTime}
+              <Clock size={11} /> {createdTime}
             </span>
             {expanded ? (
-              <ChevronUp size={15} color="var(--accent)" />
+              <ChevronUp size={14} color="var(--accent)" />
             ) : (
-              <ChevronDown size={15} color="var(--primary)" />
+              <ChevronDown size={14} color="var(--primary)" />
             )}
           </div>
         </button>
@@ -166,13 +221,13 @@ export default function OrderCard({
               flexShrink: 0,
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.25rem',
-              padding: '0.32rem 0.58rem',
+              gap: '0.22rem',
+              padding: '0.32rem 0.55rem',
               borderRadius: 'var(--radius-sm)',
               border: 'none',
               backgroundColor: quickAction.bgColor,
               color: 'var(--white)',
-              fontSize: '0.75rem',
+              fontSize: '0.73rem',
               fontWeight: '700',
               whiteSpace: 'nowrap',
               cursor: quickAction.disabled ? 'not-allowed' : 'pointer',
@@ -186,7 +241,7 @@ export default function OrderCard({
         )}
       </div>
 
-      {/* Dropdown nổi gọn 100% bên trong khung card tổng */}
+      {/* Dropdown nổi gọn 100% bên trong khung cột */}
       {expanded && (
         <div
           className="fade-in"
@@ -197,14 +252,14 @@ export default function OrderCard({
             right: 0,
             zIndex: 50,
             overflowY: 'auto',
-            padding: '0.7rem 0.75rem',
+            padding: '0.75rem 0.8rem',
             borderRadius: 'var(--radius-md)',
             border: '1.5px solid var(--accent)',
             backgroundColor: 'var(--white)',
-            boxShadow: '0 10px 26px rgba(1, 50, 48, 0.18)',
+            boxShadow: '0 14px 32px rgba(13, 51, 46, 0.2)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.45rem',
+            gap: '0.48rem',
             fontSize: '0.82rem'
           }}
         >
@@ -215,8 +270,8 @@ export default function OrderCard({
               justifyContent: 'space-between',
               alignItems: 'center',
               gap: '0.4rem',
-              paddingBottom: '0.35rem',
-              borderBottom: '1px dashed var(--border)',
+              paddingBottom: '0.38rem',
+              borderBottom: '1px dashed var(--border-strong)',
               flexWrap: 'wrap'
             }}
           >
@@ -227,9 +282,9 @@ export default function OrderCard({
                 <span
                   style={{
                     fontSize: '0.7rem',
-                    backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                    backgroundColor: 'rgba(3, 105, 161, 0.12)',
                     color: 'var(--status-preparing)',
-                    padding: '1px 6px',
+                    padding: '1px 7px',
                     borderRadius: 'var(--radius-full)'
                   }}
                 >
@@ -239,9 +294,9 @@ export default function OrderCard({
                 <span
                   style={{
                     fontSize: '0.7rem',
-                    backgroundColor: 'rgba(255, 106, 31, 0.12)',
+                    backgroundColor: 'var(--accent-soft)',
                     color: 'var(--accent)',
-                    padding: '1px 6px',
+                    padding: '1px 7px',
                     borderRadius: 'var(--radius-full)'
                   }}
                 >
@@ -255,13 +310,13 @@ export default function OrderCard({
             </div>
           </div>
 
-          {/* Danh sách từng món (cuộn gọn bên trong nếu nhiều món) */}
+          {/* Danh sách từng món */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '0.3rem',
-              maxHeight: '95px',
+              gap: '0.32rem',
+              maxHeight: '100px',
               overflowY: 'auto',
               paddingRight: '2px'
             }}
@@ -279,7 +334,7 @@ export default function OrderCard({
                 <span style={{ color: 'var(--text)', lineHeight: '1.3' }}>
                   <strong style={{ color: 'var(--accent)' }}>{item.quantity}×</strong> {item.name}
                 </span>
-                <span style={{ color: 'var(--text-muted)', fontWeight: '600', whiteSpace: 'nowrap', fontSize: '0.78rem' }}>
+                <span style={{ color: 'var(--text-muted)', fontWeight: '600', whiteSpace: 'nowrap', fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' }}>
                   {formatCurrency((item.price || 0) * (item.quantity || 1))}
                 </span>
               </div>
@@ -295,10 +350,10 @@ export default function OrderCard({
                 gap: '0.3rem',
                 fontSize: '0.75rem',
                 color: 'var(--status-pending)',
-                backgroundColor: 'rgba(217, 119, 6, 0.08)',
-                padding: '0.3rem 0.5rem',
+                backgroundColor: 'rgba(201, 106, 10, 0.1)',
+                padding: '0.35rem 0.55rem',
                 borderRadius: 'var(--radius-sm)',
-                fontWeight: '500'
+                fontWeight: '600'
               }}
             >
               <FileText size={12} style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -306,20 +361,20 @@ export default function OrderCard({
             </div>
           )}
 
-          {/* Tổng tiền đặt bên trong dropdown */}
+          {/* Tổng tiền */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              paddingTop: '0.35rem',
-              borderTop: '1px dashed var(--border)'
+              paddingTop: '0.38rem',
+              borderTop: '1px dashed var(--border-strong)'
             }}
           >
             <span style={{ fontWeight: '700', color: 'var(--primary)', fontSize: '0.8rem' }}>
               Tổng ({totalItemCount} món)
             </span>
-            <strong style={{ color: 'var(--accent)', fontSize: '0.92rem' }}>
+            <strong style={{ color: 'var(--accent)', fontSize: '0.94rem', fontVariantNumeric: 'tabular-nums' }}>
               {formatCurrency(order.total)}
             </strong>
           </div>
@@ -345,7 +400,7 @@ export default function OrderCard({
               icon={<Eye size={13} />}
               style={{
                 width: '100%',
-                padding: '0.3rem 0.55rem',
+                padding: '0.32rem 0.55rem',
                 fontSize: '0.78rem',
                 whiteSpace: 'nowrap'
               }}

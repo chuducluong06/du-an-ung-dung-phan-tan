@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Mountain } from 'lucide-react';
 import { getMenu } from '../services/menuService';
 import { matchesSearch } from '../utils/textUtils';
 import CategoryList from '../components/menu/CategoryList';
@@ -77,6 +78,14 @@ export default function MenuPage({ onAddToCart }) {
     setSearchParams({}, { replace: true });
   };
 
+  const categoryCounts = useMemo(() => {
+    const counts = { 'Tất cả': menuItems.length };
+    menuItems.forEach((item) => {
+      counts[item.category] = (counts[item.category] || 0) + 1;
+    });
+    return counts;
+  }, [menuItems]);
+
   const filteredItems = menuItems
     .filter((item) => {
       const matchName =
@@ -99,20 +108,36 @@ export default function MenuPage({ onAddToCart }) {
   return (
     <div className="fade-in" style={{ padding: '0.5rem 0' }}>
       <div className="menu-header-row">
-        <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-          <div style={{ marginBottom: '1.1rem' }}>
+        <div style={{ flex: '1 1 340px', minWidth: 0 }}>
+          <div style={{ marginBottom: '1.15rem' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                color: 'var(--accent)',
+                fontSize: '0.78rem',
+                fontWeight: '700',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                marginBottom: '0.35rem'
+              }}
+            >
+              <Mountain size={15} /> Tinh hoa ẩm thực vùng cao
+            </div>
             <h1
               style={{
                 color: 'var(--primary)',
-                fontSize: '2rem',
+                fontSize: 'clamp(1.75rem, 3.2vw, 2.3rem)',
                 fontWeight: '800',
-                marginBottom: '0.45rem'
+                marginBottom: '0.45rem',
+                lineHeight: 1.15
               }}
             >
-              🏔️ Thực Đơn Đặc Sản Lai Châu
+              Thực Đơn Đặc Sản Lai Châu
             </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>
-              Tinh hoa ẩm thực Thu Lũm, Mường Tè, Sìn Hồ, Tam Đường & Phong Thổ — chế biến nóng hổi ngay tại bếp
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.96rem', maxWidth: '560px' }}>
+              Đặc sản Thu Lũm, Mường Tè, Sìn Hồ, Tam Đường & Phong Thổ — chế biến nóng hổi ngay tại bếp củi.
             </p>
           </div>
 
@@ -128,10 +153,11 @@ export default function MenuPage({ onAddToCart }) {
         <LiveClock />
       </div>
 
-      {/* Hàng danh mục trải rộng toàn khung để không bị che khuất */}
+      {/* Hàng danh mục trải rộng toàn khung kèm số lượng món */}
       <CategoryList
         categories={categories}
         selectedCategory={selectedCategory}
+        categoryCounts={categoryCounts}
         onSelectCategory={handleCategoryChange}
       />
 
@@ -155,13 +181,13 @@ export default function MenuPage({ onAddToCart }) {
               gap: '0.5rem'
             }}
           >
-            <span style={{ fontSize: '0.925rem', color: 'var(--text-muted)' }}>
-              Hiển thị <strong>{filteredItems.length}</strong> món ăn
+            <span style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
+              Hiển thị <strong style={{ color: 'var(--primary)' }}>{filteredItems.length}</strong> món ăn
               {selectedCategory !== 'Tất cả' && (
-                <span> trong danh mục <strong>{selectedCategory}</strong></span>
+                <span> trong danh mục <strong style={{ color: 'var(--primary)' }}>{selectedCategory}</strong></span>
               )}
               {search.trim() && (
-                <span> khớp với từ khóa "<strong>{search.trim()}</strong>"</span>
+                <span> khớp với từ khóa "<strong style={{ color: 'var(--accent)' }}>{search.trim()}</strong>"</span>
               )}
             </span>
 
@@ -171,7 +197,7 @@ export default function MenuPage({ onAddToCart }) {
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sắp xếp món ăn"
                 style={{
-                  padding: '0.4rem 0.85rem',
+                  padding: '0.45rem 0.95rem',
                   borderRadius: 'var(--radius-full)',
                   border: '1.5px solid var(--border)',
                   backgroundColor: 'var(--white)',
@@ -194,7 +220,7 @@ export default function MenuPage({ onAddToCart }) {
                   style={{
                     fontSize: '0.85rem',
                     color: 'var(--accent)',
-                    fontWeight: '600',
+                    fontWeight: '700',
                     textDecoration: 'underline',
                     cursor: 'pointer',
                     background: 'none',

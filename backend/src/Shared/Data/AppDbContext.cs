@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<WorkdayArchive> WorkdayArchives => Set<WorkdayArchive>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,3 +1,8 @@
+import {
+  getKitchenAuthToken,
+  clearKitchenAuthSession
+} from './kitchenAuthService';
+
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000';
 
@@ -13,13 +18,17 @@ export function simulateDelay(ms = 150) {
 
 export async function apiRequest(endpoint, options = {}) {
   const url = `${API_BASE_URL.replace(/\/$/, '')}${endpoint}`;
+  const kitchenToken = !USE_MOCK ? getKitchenAuthToken() : '';
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(kitchenToken ? { Authorization: `Bearer ${kitchenToken}` } : {}),
+    ...(options.headers || {})
+  };
 
   const config = {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    },
-    ...options
+    ...options,
+    headers
   };
 
   let response;
@@ -40,6 +49,11 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   if (!response.ok) {
+    // Tự động khóa lại Màn hình Bếp nếu token phiên hết hạn hoặc không hợp lệ
+    if (response.status === 401 && payload?.code === 'KITCHEN_UNAUTHORIZED') {
+      clearKitchenAuthSession();
+    }
+
     const message =
       payload?.message ||
       payload?.detail ||
@@ -47,6 +61,7 @@ export async function apiRequest(endpoint, options = {}) {
       `Yêu cầu thất bại (Mã lỗi ${response.status}).`;
     const error = new Error(message);
     error.status = response.status;
+    error.code = payload?.code;
     throw error;
   }
 

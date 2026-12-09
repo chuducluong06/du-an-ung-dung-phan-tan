@@ -25,82 +25,93 @@ export default function LiveClock() {
   const hour = now.getHours();
   const isKitchenOpen = hour >= 8 && hour < 22;
   const statusText = isKitchenOpen
-    ? 'Bếp đang mở cửa (08:00 – 22:00)'
+    ? 'Đang mở bếp • 08:00 – 22:00'
     : hour < 8
-    ? 'Chưa đến giờ đặt món (08:00 – 22:00)'
-    : 'Đã hết giờ đặt món (08:00 – 22:00)';
+    ? 'Chưa mở cửa • 08:00 – 22:00'
+    : 'Hết giờ nhận đơn • 08:00 – 22:00';
 
   return (
     <div className="live-clock">
-      {/* Dòng nhãn nhỏ */}
       <div
         style={{
-          display: 'flex',
+          display: 'inline-flex',
           alignItems: 'center',
-          gap: '0.45rem',
-          fontSize: '0.9rem',
+          justifyContent: 'center',
+          gap: '0.4rem',
+          fontSize: '0.73rem',
           fontWeight: '700',
-          color: 'var(--text-muted)',
+          color: '#E7BA73',
           textTransform: 'uppercase',
-          letterSpacing: '1px'
+          letterSpacing: '0.12em'
         }}
       >
-        <Clock size={16} color="var(--accent)" />
-        <span>Giờ phục vụ hiện tại</span>
+        <Clock size={14} color="#F59A5B" />
+        <span>Giờ bếp trực tiếp</span>
       </div>
 
-      {/* Đồng hồ lớn Giờ : Phút : Giây cân đối khung hình */}
       <div
         style={{
           display: 'flex',
           alignItems: 'baseline',
-          gap: '0.25rem',
+          justifyContent: 'center',
+          gap: '0.22rem',
           fontVariantNumeric: 'tabular-nums',
-          fontWeight: '900',
-          lineHeight: '1',
-          color: 'var(--primary)',
-          fontSize: 'clamp(2.85rem, 5vw, 4.25rem)',
-          letterSpacing: '1.5px'
+          fontWeight: '800',
+          lineHeight: '1.05',
+          color: 'var(--white)',
+          fontSize: 'clamp(2.2rem, 3.8vw, 3rem)',
+          letterSpacing: '1px',
+          margin: '0.1rem 0'
         }}
       >
         <span>{hours}</span>
-        <span style={{ color: 'var(--text-muted)', opacity: 0.55 }}>:</span>
+        <span style={{ color: 'rgba(255, 253, 249, 0.4)' }}>:</span>
         <span>{minutes}</span>
-        <span style={{ color: 'var(--text-muted)', opacity: 0.55 }}>:</span>
-        <span style={{ color: 'var(--accent)' }}>{seconds}</span>
+        <span style={{ color: 'rgba(255, 253, 249, 0.4)' }}>:</span>
+        <span style={{ color: '#F59A5B' }}>{seconds}</span>
       </div>
 
-      {/* Ngày tháng & trạng thái mở cửa */}
       <div
         style={{
-          display: 'flex',
+          fontSize: '0.82rem',
+          color: '#BED0CD',
+          fontWeight: '500',
+          textTransform: 'capitalize'
+        }}
+      >
+        {dateText}
+      </div>
+
+      <div
+        style={{
+          display: 'inline-flex',
           alignItems: 'center',
-          gap: '0.75rem',
-          flexWrap: 'wrap',
-          justifyContent: 'flex-end',
-          marginTop: '0.15rem'
+          justifyContent: 'center',
+          gap: '6px',
+          marginTop: '0.2rem',
+          padding: '0.26rem 0.75rem',
+          borderRadius: 'var(--radius-full)',
+          backgroundColor: isKitchenOpen
+            ? 'rgba(52, 211, 153, 0.14)'
+            : 'rgba(251, 146, 60, 0.16)',
+          border: `1px solid ${
+            isKitchenOpen ? 'rgba(52, 211, 153, 0.35)' : 'rgba(251, 146, 60, 0.38)'
+          }`,
+          fontSize: '0.78rem',
+          fontWeight: '700',
+          color: isKitchenOpen ? '#6EE7B7' : '#FDBA74'
         }}
       >
         <span
+          className="live-dot"
           style={{
-            fontSize: '0.95rem',
-            color: 'var(--text-muted)',
-            fontWeight: '600',
-            textTransform: 'capitalize'
+            width: '7px',
+            height: '7px',
+            backgroundColor: isKitchenOpen ? '#34D399' : '#FB923C',
+            flexShrink: 0
           }}
-        >
-          {dateText}
-        </span>
-        <span style={{ color: 'var(--border)' }}>•</span>
-        <span
-          style={{
-            fontSize: '0.9rem',
-            fontWeight: '700',
-            color: isKitchenOpen ? 'var(--status-ready)' : 'var(--accent)'
-          }}
-        >
-          ● {statusText}
-        </span>
+        />
+        <span>{statusText}</span>
       </div>
     </div>
   );

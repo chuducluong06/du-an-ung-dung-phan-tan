@@ -195,6 +195,17 @@ public static class MenuSeeder
                 value TEXT NOT NULL DEFAULT '',
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+            CREATE TABLE IF NOT EXISTS workday_archives (
+                id VARCHAR(40) PRIMARY KEY,
+                date_label VARCHAR(120) NOT NULL DEFAULT '',
+                closed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                note TEXT NOT NULL DEFAULT '',
+                total_orders INT NOT NULL DEFAULT 0,
+                ready_count INT NOT NULL DEFAULT 0,
+                cancelled_count INT NOT NULL DEFAULT 0,
+                revenue NUMERIC(12,2) NOT NULL DEFAULT 0,
+                orders_json TEXT NOT NULL DEFAULT '[]'
+            );
             """, ct);
 
         if (await db.MenuItems.AnyAsync(ct))

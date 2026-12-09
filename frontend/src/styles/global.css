@@ -1,35 +1,44 @@
 :root {
-  /* Bảng màu chính thức theo tài liệu */
-  --primary: #013230;        /* 30% Dark Teal - Navbar, sidebar, heading, nhận diện */
-  --primary-light: #0d4a47;
-  --primary-dark: #002220;
-  --background: #F3EBDD;     /* 60% Warm Cream - Background chủ đạo */
-  --accent: #FF6A1F;         /* 10% Vibrant Orange - Nút hành động, giá tiền, điểm nhấn */
-  --accent-hover: #e6550b;
-  --text: #013230;
-  --text-muted: #4e6563;
-  --white: #FFFFFF;
-  --card-bg: #FFFFFF;
-  --border: #e2d5c3;
+  /* Hệ màu Highland Craft — Bếp Tây Bắc (Thu Lũm, Lai Châu) */
+  --primary: #0D332E;          /* Chàm Rừng Tây Bắc - Navbar, heading, nhận diện */
+  --primary-light: #174942;
+  --primary-dark: #07221E;
+  --background: #F5EFE2;       /* Giấy Dó Ấm - Nền chủ đạo */
+  --surface: #FCF9F2;          /* Ngà nhẹ cho bề mặt lồng */
+  --accent: #D9531E;           /* Lửa Than Củi / Đất Nung - CTA, giá, điểm nhấn */
+  --accent-hover: #BA4214;
+  --accent-soft: rgba(217, 83, 30, 0.11);
+  --gold: #B6833A;             /* Vàng Đồng Thổ Cẩm - Chi tiết thủ công */
+  --gold-soft: rgba(182, 131, 58, 0.16);
+  --text: #102B27;
+  --text-muted: #526864;
+  --white: #FFFDF9;            /* Trắng ngà ấm thay vì trắng lạnh */
+  --card-bg: #FFFDF9;
+  --border: #E4D7C3;
+  --border-strong: #D3C1A5;
 
-  /* Trạng thái đơn hàng (Đề tài 04) */
-  --status-pending: #d97706;    /* Vàng cam - Chờ xử lý */
-  --status-preparing: #0284c7;  /* Xanh dương - Đang chế biến */
-  --status-ready: #16a34a;      /* Xanh lá - Đã hoàn thành */
-  --status-cancelled: #dc2626;  /* Đỏ - Đã hủy */
+  /* Trạng thái đơn hàng (Đề tài 04 — tương phản chuẩn WCAG) */
+  --status-pending: #C96A0A;    /* Hổ phách - Chờ xử lý */
+  --status-preparing: #0369A1;  /* Xanh lam đậm - Đang chế biến */
+  --status-ready: #15803D;      /* Xanh lá rừng - Đã hoàn thành */
+  --status-cancelled: #C81E1E;  /* Đỏ son - Đã hủy */
 
-  /* Khoảng cách & Kích thước */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  /* Bo góc & Phân tầng bóng ấm */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 2px 6px rgba(1, 50, 48, 0.05);
-  --shadow-md: 0 4px 16px rgba(1, 50, 48, 0.08);
-  --shadow-lg: 0 8px 24px rgba(1, 50, 48, 0.12);
+  --shadow-sm: 0 2px 8px rgba(13, 51, 46, 0.05), 0 1px 2px rgba(13, 51, 46, 0.04);
+  --shadow-md: 0 8px 24px rgba(13, 51, 46, 0.08), 0 2px 6px rgba(13, 51, 46, 0.04);
+  --shadow-lg: 0 16px 40px rgba(13, 51, 46, 0.14), 0 4px 12px rgba(13, 51, 46, 0.06);
+  --shadow-hover: 0 18px 34px rgba(13, 51, 46, 0.13), 0 4px 10px rgba(217, 83, 30, 0.08);
+  --shadow-accent: 0 8px 22px rgba(217, 83, 30, 0.28);
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --navbar-height: 70px;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --navbar-height: 74px;
 }
 
 * {
@@ -42,14 +51,34 @@ html, body {
   min-height: 100%;
   max-width: 100%;
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--background);
   color: var(--text);
   font-family: var(--font-sans);
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tiêu đề phong cách Editorial Tây Bắc */
+h1, h2, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* Lớp vân giấy dó siêu nhẹ tăng chiều sâu xúc giác */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(13, 51, 46, 0.7) 0.6px, transparent 0.6px);
+  background-size: 18px 18px;
 }
 
 a {
@@ -65,6 +94,15 @@ button {
   outline: none;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 input, textarea, select {
   font-family: inherit;
   font-size: 1rem;
@@ -73,11 +111,137 @@ input, textarea, select {
 /* Utilities container */
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1220px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
+}
+
+/* Dải họa tiết thổ cẩm Tây Bắc tinh tế (SVG lặp) */
+.brocade-strip {
+  height: 6px;
+  width: 100%;
+  background-color: var(--primary-dark);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Cpath d='M0 3 L3 0 L6 3 L3 6 Z' fill='%23D9531E' fill-opacity='0.9'/%3E%3Cpath d='M12 3 L15 0 L18 3 L15 6 Z' fill='%23B6833A' fill-opacity='0.92'/%3E%3Ccircle cx='9' cy='3' r='1' fill='%23F5EFE2' fill-opacity='0.65'/%3E%3Ccircle cx='21' cy='3' r='1' fill='%23F5EFE2' fill-opacity='0.65'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* Nút bấm tương tác mượt */
+.btn {
+  position: relative;
+  user-select: none;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-1.5px);
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-accent:not(:disabled):hover {
+  background-color: var(--accent-hover) !important;
+  box-shadow: var(--shadow-accent) !important;
+}
+
+.btn-primary:not(:disabled):hover {
+  background-color: var(--primary-light) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.btn-outline:not(:disabled):hover {
+  background-color: rgba(13, 51, 46, 0.06) !important;
+}
+
+/* Thẻ món ăn & hiệu ứng zoom ảnh */
+.food-card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+.food-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover) !important;
+  border-color: rgba(182, 131, 58, 0.55) !important;
+}
+
+.food-card .food-card-img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.food-card:hover .food-card-img {
+  transform: scale(1.06);
+}
+
+/* Danh mục món ăn kiểu pill */
+.category-pill {
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent) !important;
+}
+
+/* Thẻ nhỏ nổi dưới Hero */
+.hero-mini-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.hero-mini-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(217, 83, 30, 0.45) !important;
+}
+
+/* Thẻ giá trị dịch vụ */
+.feature-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md) !important;
+  border-color: rgba(182, 131, 58, 0.45) !important;
+}
+
+/* Nhịp đập trạng thái sống (Tracking & Kitchen Live) */
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 83, 30, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 11px rgba(217, 83, 30, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 83, 30, 0);
+  }
+}
+
+.pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes liveDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: liveDot 1.8s ease-in-out infinite;
 }
 
 /* Animations */
@@ -102,7 +266,7 @@ input, textarea, select {
 }
 
 .fade-in {
-  animation: fadeIn 0.25s ease-out;
+  animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Nền động ấm áp cho nhà hàng (GPU-accelerated, nhẹ mượt) */
@@ -117,40 +281,40 @@ input, textarea, select {
 .ambient-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(75px);
+  filter: blur(82px);
   will-change: transform;
 }
 
 .ambient-blob-orange {
-  width: 440px;
-  height: 440px;
-  top: -110px;
-  right: -90px;
-  background: radial-gradient(circle, rgba(255, 106, 31, 0.22) 0%, rgba(255, 106, 31, 0) 70%);
+  width: 460px;
+  height: 460px;
+  top: -120px;
+  right: -95px;
+  background: radial-gradient(circle, rgba(217, 83, 30, 0.18) 0%, rgba(217, 83, 30, 0) 70%);
   animation: blobDriftOne 18s ease-in-out infinite alternate;
 }
 
 .ambient-blob-teal {
-  width: 480px;
-  height: 480px;
-  bottom: -140px;
-  left: -110px;
-  background: radial-gradient(circle, rgba(1, 50, 48, 0.16) 0%, rgba(1, 50, 48, 0) 70%);
+  width: 500px;
+  height: 500px;
+  bottom: -150px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(13, 51, 46, 0.14) 0%, rgba(13, 51, 46, 0) 70%);
   animation: blobDriftTwo 22s ease-in-out infinite alternate;
 }
 
 .ambient-blob-cream {
-  width: 380px;
-  height: 380px;
+  width: 390px;
+  height: 390px;
   top: 40%;
   left: 42%;
-  background: radial-gradient(circle, rgba(255, 158, 84, 0.16) 0%, rgba(243, 235, 221, 0) 70%);
+  background: radial-gradient(circle, rgba(182, 131, 58, 0.15) 0%, rgba(245, 239, 226, 0) 70%);
   animation: blobDriftThree 20s ease-in-out infinite alternate;
 }
 
 .ambient-float-icon {
   position: absolute;
-  opacity: 0.075;
+  opacity: 0.065;
   will-change: transform;
   animation-name: culinaryFloat;
   animation-timing-function: ease-in-out;
@@ -210,21 +374,42 @@ input, textarea, select {
 
 @media (prefers-reduced-motion: reduce) {
   .ambient-blob,
-  .ambient-float-icon {
+  .ambient-float-icon,
+  .pulse-ring,
+  .live-dot {
     animation: none;
+  }
+  .food-card,
+  .food-card .food-card-img,
+  .btn {
+    transition: none;
   }
 }
 
+/* Hero Section Editorial Highland */
 .hero-section {
-  background-color: var(--white);
-  border-radius: var(--radius-lg);
-  padding: 2.75rem 2.25rem;
+  background: linear-gradient(135deg, #FFFDF9 0%, #FAF3E6 100%);
+  border: 1px solid rgba(182, 131, 58, 0.32);
+  border-radius: var(--radius-xl);
+  padding: 2.75rem 2.5rem;
   box-shadow: var(--shadow-md);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2.25rem;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.92fr);
+  gap: 2.5rem;
   align-items: center;
-  margin-bottom: 3rem;
+  margin-bottom: 3.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--gold) 50%, var(--accent) 100%);
 }
 
 .hero-sub-cards {
@@ -237,6 +422,19 @@ input, textarea, select {
   display: flex;
   align-items: center;
   gap: 0.85rem;
+}
+
+/* Hiệu ứng nổi nhẹ tinh tế cho thanh menu Navbar */
+.nav-item-subtle {
+  transition: transform 0.18s ease, color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.nav-item-subtle:hover {
+  transform: translateY(-1px);
+}
+
+.nav-item-subtle:active {
+  transform: translateY(0.5px);
 }
 
 .mobile-toggle {
@@ -260,7 +458,7 @@ input, textarea, select {
 
 .cart-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 1.5rem;
   align-items: start;
 }
@@ -275,17 +473,29 @@ input, textarea, select {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  margin-bottom: 1.25rem;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #FFFDF9 0%, #FBF5EA 100%);
+  border: 1px solid rgba(182, 131, 58, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 1.65rem 1.85rem;
+  box-shadow: var(--shadow-sm);
 }
 
 .live-clock {
-  padding: 0.5rem 0;
+  padding: 1.05rem 1.5rem;
+  min-width: 265px;
+  background: linear-gradient(145deg, #0D332E 0%, #07221E 100%);
+  color: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(182, 131, 58, 0.45);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  text-align: center;
+  gap: 0.25rem;
   flex-shrink: 0;
 }
 
@@ -298,8 +508,8 @@ input, textarea, select {
 
 .food-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 1.5rem;
 }
 
 /* iPad ngang & Laptop nhỏ (<= 1120px) */
@@ -329,33 +539,37 @@ input, textarea, select {
   }
 
   .live-clock {
-    align-items: flex-start;
+    align-items: center;
     width: 100%;
-    padding-top: 0;
   }
 
   .hero-section {
     grid-template-columns: 1fr;
     padding: 2rem 1.5rem;
-    gap: 1.75rem;
+    gap: 1.85rem;
   }
 }
 
 /* Điện thoại (<= 600px) */
 @media (max-width: 600px) {
   :root {
-    --navbar-height: 62px;
+    --navbar-height: 64px;
   }
 
   .container {
-    padding-left: 0.9rem;
-    padding-right: 0.9rem;
+    padding-left: 0.95rem;
+    padding-right: 0.95rem;
   }
 
   .hero-section {
-    padding: 1.35rem 1.1rem;
-    gap: 1.35rem;
+    padding: 1.45rem 1.15rem;
+    gap: 1.4rem;
     margin-bottom: 2rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .menu-header-row {
+    padding: 1.2rem 1rem;
   }
 
   .kitchen-columns-grid {
@@ -364,7 +578,7 @@ input, textarea, select {
 
   .food-grid {
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 1.1rem;
   }
 }
 
@@ -372,5 +586,50 @@ input, textarea, select {
 @media (max-width: 420px) {
   .hero-sub-cards {
     grid-template-columns: 1fr;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+/* In phiếu bếp / hóa đơn 1 chạm */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  #root,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .kitchen-ticket-print-overlay {
+    position: static !important;
+    inset: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .kitchen-ticket-card {
+    max-width: 80mm !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: 1px solid #000000 !important;
+    border-radius: 0 !important;
+    margin: 0 auto !important;
   }
 }

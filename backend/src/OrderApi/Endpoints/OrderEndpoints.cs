@@ -1,6 +1,8 @@
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using OrderApi.Dtos;
+using OrderApi.Security;
 using Shared.Constants;
 using Shared.Data;
 using Shared.Entities;
@@ -13,6 +15,8 @@ namespace OrderApi.Endpoints;
 public static class OrderEndpoints
 {
     private static readonly Regex PhoneRegex = new(@"^(0\d{9}|\+84\d{9})$", RegexOptions.Compiled);
+    private static readonly TimeSpan IdempotencyTtl = TimeSpan.FromMinutes(5);
+    private static readonly ConcurrentDictionary<string, (OrderResponse Response, DateTimeOffset ExpiresAt)> IdempotencyCache = new();
 
     public static void MapOrderEndpoints(this IEndpointRouteBuilder app)
     {
@@ -78,6 +82,7 @@ public static class OrderEndpoints
 
         // POST /orders — Backend tự tính tổng tiền từ giá món trong PostgreSQL & phát OrderCreated lên RabbitMQ
         app.MapPost("/orders", async (
+            HttpContext httpContext,
             CreateOrderRequest request,
             AppDbContext db,
             IRabbitMqPublisher publisher,
@@ -87,6 +92,23 @@ public static class OrderEndpoints
             CancellationToken ct) =>
         {
             var logger = loggerFactory.CreateLogger("OrderEndpoints");
+
+            // Chống gửi trùng đơn (Idempotency-Key) khi mạng chập chờn hoặc bấm đúp
+            var idemKey = httpContext.Request.Headers["X-Idempotency-Key"].FirstOrDefault()?.Trim() ?? string.Empty;
+            if (!string.IsNullOrEmpty(idemKey))
+            {
+                var nowCheck = DateTimeOffset.UtcNow;
+                foreach (var (k, entry) in IdempotencyCache.ToArray())
+                {
+                    if (entry.ExpiresAt <= nowCheck) IdempotencyCache.TryRemove(k, out _);
+                }
+
+                if (IdempotencyCache.TryGetValue(idemKey, out var cached) && cached.ExpiresAt > nowCheck)
+                {
+                    logger.LogInformation("Phat hien X-Idempotency-Key trung ({Key}) -> Tra lai don {OrderCode}.", idemKey, cached.Response.Id);
+                    return Results.Created($"/orders/{cached.Response.Id}", cached.Response);
+                }
+            }
 
             // Kiểm tra giờ phục vụ nếu được bật trong cấu hình
             var enforceHours = config.GetValue<bool>("Kitchen:EnforceWorkingHours", false);
@@ -223,9 +245,14 @@ public static class OrderEndpoints
             }
 
             var response = OrderResponse.FromEntity(order);
+            if (!string.IsNullOrEmpty(idemKey))
+            {
+                IdempotencyCache[idemKey] = (response, DateTimeOffset.UtcNow.Add(IdempotencyTtl));
+            }
             _ = sheetsSync.TriggerOrderSyncInBackgroundAsync(order.OrderCode, "order");
             return Results.Created($"/orders/{order.OrderCode}", response);
         })
+        .RequireRateLimiting("order-create")
         .WithName("CreateOrder");
 
         // PATCH /orders/{id}/status — Kiểm tra luồng trạng thái, cập nhật PostgreSQL & phát OrderStatusChanged lên RabbitMQ
@@ -314,6 +341,7 @@ public static class OrderEndpoints
             _ = sheetsSync.TriggerOrderSyncInBackgroundAsync(order.OrderCode, "status");
             return Results.Ok(OrderResponse.FromEntity(order));
         })
+        .AddEndpointFilter<KitchenAuthFilter>()
         .WithName("UpdateOrderStatus");
     }
 }

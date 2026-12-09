@@ -1,13 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Edit3 } from 'lucide-react';
+import { ShoppingBag, Edit3, Clock } from 'lucide-react';
 import { formatCurrency } from '../../data/menuData';
+import { estimateItemsPrepMinutes } from '../../utils/prepTimeUtils';
 
 export default function OrderSummary({
   items = [],
   totalItems = 0,
   totalPrice = 0
 }) {
+  const prepEta = estimateItemsPrepMinutes(items);
   return (
     <div
       className="sticky-card"
@@ -129,6 +131,14 @@ export default function OrderSummary({
           <span>Phí phục vụ bếp</span>
           <strong style={{ color: 'var(--status-ready)' }}>Miễn phí</strong>
         </div>
+        {items.length > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-muted)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <Clock size={14} color="var(--accent)" /> Dự kiến hoàn thành
+            </span>
+            <strong style={{ color: 'var(--primary)' }}>{prepEta.label}</strong>
+          </div>
+        )}
       </div>
 
       <div

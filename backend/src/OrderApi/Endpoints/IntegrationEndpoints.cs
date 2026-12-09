@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OrderApi.Security;
 using Shared.Data;
 using Shared.Integrations;
 
@@ -56,6 +57,7 @@ public static class IntegrationEndpoints
 
             return Results.Ok(saved);
         })
+        .AddEndpointFilter<KitchenAuthFilter>()
         .WithName("UpdateGoogleSheetsConfig");
 
         app.MapPost("/integrations/google-sheets/test", async (
@@ -68,6 +70,7 @@ public static class IntegrationEndpoints
                 ? Results.Ok(result)
                 : Results.BadRequest(new { message = result.Message, status = 400, ok = false });
         })
+        .AddEndpointFilter<KitchenAuthFilter>()
         .WithName("TestGoogleSheetsWebhook");
 
         app.MapPost("/integrations/google-sheets/sync", async (
@@ -105,6 +108,7 @@ public static class IntegrationEndpoints
                 ? Results.Ok(result)
                 : Results.BadRequest(new { message = result.Message, status = 400, ok = false });
         })
+        .AddEndpointFilter<KitchenAuthFilter>()
         .WithName("SyncOrdersToGoogleSheets");
     }
 }

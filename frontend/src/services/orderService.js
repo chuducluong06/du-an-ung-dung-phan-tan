@@ -44,7 +44,26 @@ function saveOrdersToStorage(orders) {
 }
 
 export function generateOrderId(existingOrders = []) {
-  const maxNumber = existingOrders.reduce((max, order) => {
+  const allOrders = [...(Array.isArray(existingOrders) ? existingOrders : [])];
+
+  // Quét thêm cả các đơn đã chốt trong Lịch sử để không bao giờ sinh trùng mã giữa các ngày
+  try {
+    const rawHistory = localStorage.getItem('velora_dine_kitchen_history');
+    if (rawHistory) {
+      const historyRecords = JSON.parse(rawHistory);
+      if (Array.isArray(historyRecords)) {
+        historyRecords.forEach((rec) => {
+          if (Array.isArray(rec?.orders)) {
+            allOrders.push(...rec.orders);
+          }
+        });
+      }
+    }
+  } catch {
+    // Bỏ qua lỗi localStorage
+  }
+
+  const maxNumber = allOrders.reduce((max, order) => {
     const match = typeof order?.id === 'string' && order.id.match(/^ORD-(\d+)$/i);
     if (!match) return max;
     const num = parseInt(match[1], 10);
@@ -116,6 +135,8 @@ export async function getOrder(id) {
   }
 }
 
+const mockIdempotencyCache = new Map();
+
 // POST /orders
 export async function createOrder({
   customer,
@@ -123,7 +144,8 @@ export async function createOrder({
   note = '',
   diningType = 'dine_in',
   tableNumber = '',
-  paymentMethod = 'cash'
+  paymentMethod = 'cash',
+  idempotencyKey = ''
 }) {
   if (!isWithinWorkingHours()) {
     throw new Error(
@@ -137,7 +159,12 @@ export async function createOrder({
     throw new Error('Giỏ hàng trống, không thể tạo đơn.');
   }
 
+  const cleanIdemKey = String(idempotencyKey || '').trim();
+
   if (USE_MOCK) {
+    if (cleanIdemKey && mockIdempotencyCache.has(cleanIdemKey)) {
+      return mockIdempotencyCache.get(cleanIdemKey);
+    }
     await simulateDelay(180);
     const existingOrders = readOrdersFromStorage();
     const normalizedItems = items.map((item) => ({
@@ -175,6 +202,9 @@ export async function createOrder({
 
     const updatedOrders = [newOrder, ...existingOrders];
     saveOrdersToStorage(updatedOrders);
+    if (cleanIdemKey) {
+      mockIdempotencyCache.set(cleanIdemKey, newOrder);
+    }
     syncSingleOrderIfEnabled(newOrder, 'order');
     return newOrder;
   }
@@ -197,6 +227,7 @@ export async function createOrder({
 
   return await apiRequest('/orders', {
     method: 'POST',
+    headers: cleanIdemKey ? { 'X-Idempotency-Key': cleanIdemKey } : {},
     body: JSON.stringify(payload)
   });
 }

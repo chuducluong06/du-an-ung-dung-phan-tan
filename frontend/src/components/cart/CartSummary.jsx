@@ -7,8 +7,10 @@ import {
   isWithinWorkingHours,
   getAfterHoursMessage
 } from '../../utils/kitchenHours';
+import { estimateItemsPrepMinutes } from '../../utils/prepTimeUtils';
 
 export default function CartSummary({
+  items = [],
   totalItems = 0,
   totalPrice = 0,
   onClearCart
@@ -17,6 +19,7 @@ export default function CartSummary({
   const [confirmClear, setConfirmClear] = useState(false);
   const [hoursAlert, setHoursAlert] = useState('');
   const isOpen = isWithinWorkingHours();
+  const prepEta = estimateItemsPrepMinutes(items);
 
   const handleCheckoutClick = () => {
     if (totalItems <= 0) return;
@@ -70,6 +73,13 @@ export default function CartSummary({
           <span>Phí chế biến</span>
           <strong style={{ color: 'var(--status-ready)' }}>Miễn phí</strong>
         </div>
+
+        {totalItems > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
+            <span>Dự kiến hoàn thành</span>
+            <strong style={{ color: 'var(--primary)' }}>{prepEta.label}</strong>
+          </div>
+        )}
       </div>
 
       <div

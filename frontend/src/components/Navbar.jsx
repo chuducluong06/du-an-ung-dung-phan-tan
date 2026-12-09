@@ -6,14 +6,14 @@ export default function Navbar({ cartCount = 0 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const getLinkStyle = ({ isActive }) => ({
-    color: isActive ? 'var(--accent)' : 'var(--white)',
+    color: isActive ? '#FF8A47' : 'var(--white)',
     fontWeight: isActive ? '700' : '500',
+    fontSize: '0.95rem',
     display: 'flex',
     alignItems: 'center',
     gap: '0.4rem',
     padding: '0.5rem 0.75rem',
     borderRadius: 'var(--radius-sm)',
-    transition: 'all 0.2s ease',
     textDecoration: 'none',
     borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent'
   });
@@ -21,13 +21,12 @@ export default function Navbar({ cartCount = 0 }) {
   return (
     <header
       style={{
-        backgroundColor: 'var(--primary)',
+        background: 'linear-gradient(180deg, #0D332E 0%, #092723 100%)',
         color: 'var(--white)',
         position: 'sticky',
         top: 0,
         zIndex: 100,
-        boxShadow: 'var(--shadow-md)',
-        height: 'var(--navbar-height)'
+        boxShadow: '0 6px 22px rgba(7, 34, 30, 0.22)'
       }}
     >
       <div
@@ -36,7 +35,7 @@ export default function Navbar({ cartCount = 0 }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          height: '100%'
+          height: 'var(--navbar-height)'
         }}
       >
         {/* Brand Logo */}
@@ -45,38 +44,60 @@ export default function Navbar({ cartCount = 0 }) {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.6rem',
+            gap: '0.7rem',
             color: 'var(--white)',
-            textDecoration: 'none',
-            fontSize: '1.35rem',
-            fontWeight: '800',
-            letterSpacing: '0.5px'
+            textDecoration: 'none'
           }}
         >
           <div
             style={{
-              backgroundColor: 'var(--accent)',
-              padding: '6px',
-              borderRadius: '8px',
+              background: 'linear-gradient(135deg, #E2622D 0%, #BA4214 100%)',
+              padding: '8px',
+              borderRadius: '11px',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center'
+              justifyContent: 'center',
+              boxShadow: '0 4px 12px rgba(217, 83, 30, 0.35)',
+              border: '1px solid rgba(255, 226, 196, 0.28)'
             }}
           >
             <UtensilsCrossed size={20} color="var(--white)" />
           </div>
-          <span>BẾP <span style={{ color: 'var(--accent)' }}>TÂY BẮC</span></span>
+          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
+            <span
+              className="font-display"
+              style={{
+                fontSize: '1.3rem',
+                fontWeight: '800',
+                letterSpacing: '0.03em'
+              }}
+            >
+              BẾP <span style={{ color: '#F59A5B' }}>TÂY BẮC</span>
+            </span>
+            <span
+              style={{
+                fontSize: '0.66rem',
+                fontWeight: '600',
+                letterSpacing: '0.16em',
+                color: '#C9B799',
+                textTransform: 'uppercase',
+                marginTop: '2px'
+              }}
+            >
+              Thu Lũm • Lai Châu
+            </span>
+          </div>
         </Link>
 
-        {/* Desktop Navigation Links */}
-        <nav className="desktop-nav">
-          <NavLink to="/" style={getLinkStyle}>
+        {/* Desktop Navigation Links (nguyên bản gọn gàng như trước) */}
+        <nav className="desktop-nav" aria-label="Điều hướng chính">
+          <NavLink to="/" end className="nav-item-subtle" style={getLinkStyle}>
             Trang chủ
           </NavLink>
-          <NavLink to="/menu" style={getLinkStyle}>
+          <NavLink to="/menu" className="nav-item-subtle" style={getLinkStyle}>
             Thực đơn
           </NavLink>
-          <NavLink to="/tracking" style={getLinkStyle}>
+          <NavLink to="/tracking" className="nav-item-subtle" style={getLinkStyle}>
             <Search size={16} />
             Tra cứu đơn
           </NavLink>
@@ -84,6 +105,7 @@ export default function Navbar({ cartCount = 0 }) {
           {/* Cart with badge */}
           <NavLink
             to="/cart"
+            className="nav-item-subtle"
             style={({ isActive }) => ({
               ...getLinkStyle({ isActive }),
               position: 'relative',
@@ -114,6 +136,7 @@ export default function Navbar({ cartCount = 0 }) {
           {/* Kitchen Dashboard Link */}
           <NavLink
             to="/kitchen"
+            className="nav-item-subtle"
             style={({ isActive }) => ({
               display: 'flex',
               alignItems: 'center',
@@ -123,8 +146,8 @@ export default function Navbar({ cartCount = 0 }) {
               padding: '0.5rem 1rem',
               borderRadius: 'var(--radius-full)',
               fontWeight: '600',
-              border: '1px solid rgba(255,255,255,0.2)',
-              transition: 'background 0.2s ease'
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              transition: 'background 0.2s ease, transform 0.18s ease'
             })}
           >
             <ChefHat size={18} />
@@ -133,7 +156,7 @@ export default function Navbar({ cartCount = 0 }) {
         </nav>
 
         {/* Mobile menu toggle + quick cart icon */}
-        <div className="mobile-toggle" style={{ gap: '0.75rem' }}>
+        <div className="mobile-toggle" style={{ gap: '0.65rem' }}>
           <Link
             to="/cart"
             aria-label="Giỏ hàng"
@@ -142,20 +165,24 @@ export default function Navbar({ cartCount = 0 }) {
               color: 'var(--white)',
               display: 'flex',
               alignItems: 'center',
-              padding: '6px'
+              justifyContent: 'center',
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(255, 253, 249, 0.08)'
             }}
           >
-            <ShoppingBag size={22} />
+            <ShoppingBag size={20} />
             {cartCount > 0 && (
               <span
                 style={{
                   position: 'absolute',
-                  top: '0px',
-                  right: '-4px',
+                  top: '2px',
+                  right: '0px',
                   backgroundColor: 'var(--accent)',
                   color: 'var(--white)',
-                  fontSize: '0.7rem',
-                  fontWeight: '700',
+                  fontSize: '0.68rem',
+                  fontWeight: '800',
                   padding: '1px 5px',
                   borderRadius: 'var(--radius-full)',
                   lineHeight: '1.2'
@@ -167,18 +194,30 @@ export default function Navbar({ cartCount = 0 }) {
           </Link>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            style={{ color: 'var(--white)', padding: '6px' }}
+            style={{
+              color: 'var(--white)',
+              width: '40px',
+              height: '40px',
+              borderRadius: '10px',
+              backgroundColor: 'rgba(255, 253, 249, 0.08)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
             aria-label="Mở danh mục điều hướng"
           >
-            {mobileMenuOpen ? <X size={24} /> : <MenuIcon size={24} />}
+            {mobileMenuOpen ? <X size={22} /> : <MenuIcon size={22} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown (overlay mượt không đẩy nội dung) */}
+      {/* Viền thổ cẩm Tây Bắc tinh tế dưới thanh điều hướng */}
+      <div className="brocade-strip" aria-hidden="true" />
+
+      {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
         <div className="mobile-dropdown fade-in">
-          <NavLink to="/" onClick={() => setMobileMenuOpen(false)} style={getLinkStyle}>
+          <NavLink to="/" end onClick={() => setMobileMenuOpen(false)} style={getLinkStyle}>
             Trang chủ
           </NavLink>
           <NavLink to="/menu" onClick={() => setMobileMenuOpen(false)} style={getLinkStyle}>
