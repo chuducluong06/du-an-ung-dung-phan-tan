@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, ArrowLeft, Delete, AlertCircle } from 'lucide-react';
+import { Clock, ArrowLeft, Delete, AlertCircle } from 'lucide-react';
 import Button from '../Button';
 import { USE_MOCK, apiRequest } from '../../services/api';
 import {
@@ -22,6 +22,70 @@ export default function KitchenPinGate({ children }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [verifying, setVerifying] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+
+  const verifyPin = async (candidate) => {
+    const cleaned = String(candidate || '').trim();
+    if (!cleaned || verifying) return false;
+
+    if (USE_MOCK) {
+      if (cleaned === EXPECTED_PIN) {
+        saveKitchenSession({
+          token: '',
+          day: getTodayDateKey(),
+          mode: 'mock'
+        });
+        setUnlocked(true);
+        setError('');
+        return true;
+      }
+      setError('Mã PIN chưa đúng. Vui lòng thử lại.');
+      setPin('');
+      setShakeKey((k) => k + 1);
+      return false;
+    }
+
+    setVerifying(true);
+    setError('');
+    try {
+      const data = await apiRequest('/auth/kitchen/login', {
+        method: 'POST',
+        body: JSON.stringify({ pin: cleaned })
+      });
+      saveKitchenSession({
+        token: data?.token || '',
+        day: data?.day || getTodayDateKey(),
+        expiresAt: data?.expiresAt || null,
+        mode: 'backend'
+      });
+      setUnlocked(true);
+      setError('');
+      return true;
+    } catch (err) {
+      setError(err?.message || 'Mã PIN chưa đúng. Vui lòng thử lại.');
+      setPin('');
+      setShakeKey((k) => k + 1);
+      return false;
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleDigit = (digit) => {
+    if (verifying || pin.length >= EXPECTED_PIN.length) return;
+    const next = `${pin}${digit}`;
+    setPin(next);
+    if (error) setError('');
+    if (next.length === EXPECTED_PIN.length) {
+      verifyPin(next);
+    }
+  };
+
+  const handleBackspace = () => {
+    if (verifying) return;
+    setPin((prev) => prev.slice(0, -1));
+    if (error) setError('');
+  };
 
   useEffect(() => {
     const handleLock = () => {
@@ -82,70 +146,33 @@ export default function KitchenPinGate({ children }) {
     };
   }, [unlocked]);
 
+  // Lắng nghe bàn phím trực tiếp khi màn hình đang khóa
+  useEffect(() => {
+    if (unlocked) return undefined;
+
+    const handleKeyDown = (e) => {
+      if (verifying) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        handleDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyPin(pin);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [unlocked, pin, verifying, error]);
+
   if (unlocked) {
     return children;
   }
-
-  const verifyPin = async (candidate) => {
-    const cleaned = String(candidate || '').trim();
-    if (!cleaned || verifying) return false;
-
-    if (USE_MOCK) {
-      if (cleaned === EXPECTED_PIN) {
-        saveKitchenSession({
-          token: '',
-          day: getTodayDateKey(),
-          mode: 'mock'
-        });
-        setUnlocked(true);
-        setError('');
-        return true;
-      }
-      setError('Mã PIN chưa đúng. Vui lòng thử lại.');
-      setPin('');
-      return false;
-    }
-
-    setVerifying(true);
-    setError('');
-    try {
-      const data = await apiRequest('/auth/kitchen/login', {
-        method: 'POST',
-        body: JSON.stringify({ pin: cleaned })
-      });
-      saveKitchenSession({
-        token: data?.token || '',
-        day: data?.day || getTodayDateKey(),
-        expiresAt: data?.expiresAt || null,
-        mode: 'backend'
-      });
-      setUnlocked(true);
-      setError('');
-      return true;
-    } catch (err) {
-      setError(err?.message || 'Mã PIN chưa đúng. Vui lòng thử lại.');
-      setPin('');
-      return false;
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  const handleDigit = (digit) => {
-    if (verifying || pin.length >= EXPECTED_PIN.length) return;
-    const next = `${pin}${digit}`;
-    setPin(next);
-    if (error) setError('');
-    if (next.length === EXPECTED_PIN.length) {
-      verifyPin(next);
-    }
-  };
-
-  const handleBackspace = () => {
-    if (verifying) return;
-    setPin((prev) => prev.slice(0, -1));
-    if (error) setError('');
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -166,10 +193,10 @@ export default function KitchenPinGate({ children }) {
       <div
         style={{
           width: '100%',
-          maxWidth: '390px',
+          maxWidth: '400px',
           backgroundColor: 'var(--white)',
-          borderRadius: 'var(--radius-lg)',
-          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-xl)',
+          border: '1px solid rgba(182, 131, 58, 0.35)',
           boxShadow: 'var(--shadow-lg)',
           overflow: 'hidden'
         }}
@@ -178,103 +205,117 @@ export default function KitchenPinGate({ children }) {
           style={{
             background: 'linear-gradient(135deg, #0D332E 0%, #07221E 100%)',
             color: 'var(--white)',
-            padding: '1.4rem 1.5rem',
+            padding: '1.6rem 1.5rem 1.3rem',
             textAlign: 'center'
           }}
         >
-          <div
+          <img
+            src="/logo-bep-tay-bac.png"
+            alt="Logo Bếp Tây Bắc"
             style={{
-              width: '48px',
-              height: '48px',
+              width: '72px',
+              height: '72px',
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #E2622D 0%, #BA4214 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 0.75rem',
-              boxShadow: '0 4px 14px rgba(217, 83, 30, 0.35)'
+              border: '2px solid rgba(182, 131, 58, 0.75)',
+              boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)',
+              objectFit: 'cover',
+              display: 'block',
+              margin: '0 auto 0.8rem'
             }}
-          >
-            <Lock size={22} color="var(--white)" />
-          </div>
-          <h1 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '0.25rem' }}>
+          />
+          <h1 style={{ fontSize: '1.3rem', fontWeight: '800', marginBottom: '0.3rem' }}>
             Khu Vực Nhân Viên Bếp
           </h1>
-          <p style={{ fontSize: '0.82rem', color: '#BED0CD' }}>
-            Nhập mã PIN {EXPECTED_PIN.length} số để mở Màn hình Bếp (tự khóa lúc 24:00)
+          <p style={{ fontSize: '0.84rem', color: '#BED0CD' }}>
+            Nhập mã PIN {EXPECTED_PIN.length} số để mở Màn hình Bếp
           </p>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              backgroundColor: 'rgba(255, 253, 249, 0.08)',
+              border: '1px solid rgba(182, 131, 58, 0.45)',
+              color: '#E7BA73',
+              fontSize: '0.72rem',
+              fontWeight: '700',
+              borderRadius: 'var(--radius-full)',
+              padding: '0.22rem 0.7rem',
+              marginTop: '0.6rem'
+            }}
+          >
+            <Clock size={12} />
+            <span>Tự khóa lúc 24:00</span>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ padding: '1.35rem 1.5rem' }}>
-          {/* Ô chấm hiển thị PIN */}
+        <div className="brocade-strip" aria-hidden="true" />
+
+        <form onSubmit={handleSubmit} style={{ padding: '1.5rem 1.6rem 1.25rem' }}>
+          {/* 4 ô hiển thị PIN */}
           <div
+            key={shakeKey}
+            className={error ? 'pin-shake' : ''}
             style={{
               display: 'flex',
               justifyContent: 'center',
-              gap: '0.65rem',
-              marginBottom: '0.9rem'
+              gap: '0.75rem',
+              marginBottom: '0.75rem'
             }}
           >
             {Array.from({ length: EXPECTED_PIN.length }).map((_, idx) => {
               const filled = idx < pin.length;
+              const isNext = !verifying && idx === pin.length && pin.length < EXPECTED_PIN.length;
               return (
                 <div
                   key={idx}
                   style={{
-                    width: '42px',
-                    height: '46px',
-                    borderRadius: 'var(--radius-sm)',
+                    width: '52px',
+                    height: '58px',
+                    borderRadius: '14px',
                     border: `2px solid ${
                       error
                         ? 'var(--status-cancelled)'
                         : filled
                         ? 'var(--accent)'
+                        : isNext
+                        ? 'var(--gold)'
                         : 'var(--border)'
                     }`,
-                    backgroundColor: filled ? 'var(--accent-soft)' : 'var(--background)',
+                    backgroundColor: filled ? 'var(--accent-soft)' : 'var(--surface)',
+                    boxShadow: !error && isNext ? '0 0 0 4px rgba(182, 131, 58, 0.15)' : 'none',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '1.35rem',
-                    fontWeight: '900',
-                    color: 'var(--primary)'
+                    transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease'
                   }}
                 >
-                  {filled ? '•' : ''}
+                  {filled && (
+                    <span
+                      style={{
+                        width: '14px',
+                        height: '14px',
+                        borderRadius: '50%',
+                        backgroundColor: 'var(--primary)'
+                      }}
+                    />
+                  )}
                 </div>
               );
             })}
           </div>
 
-          {/* Hỗ trợ gõ bàn phím trực tiếp */}
-          <input
-            type="password"
-            inputMode="numeric"
-            autoFocus
-            disabled={verifying}
-            value={pin}
-            maxLength={EXPECTED_PIN.length}
-            onChange={(e) => {
-              const digits = e.target.value.replace(/\D/g, '').slice(0, EXPECTED_PIN.length);
-              setPin(digits);
-              if (error) setError('');
-              if (digits.length === EXPECTED_PIN.length) {
-                verifyPin(digits);
-              }
-            }}
-            aria-label="Nhập mã PIN bếp"
-            placeholder="Nhập PIN..."
+          <div
             style={{
-              width: '100%',
-              padding: '0.5rem 0.85rem',
-              borderRadius: 'var(--radius-sm)',
-              border: '1.5px solid var(--border)',
               textAlign: 'center',
-              letterSpacing: '4px',
-              fontWeight: '700',
-              marginBottom: '0.75rem'
+              fontSize: '0.74rem',
+              color: verifying ? 'var(--accent)' : 'var(--text-muted)',
+              fontWeight: verifying ? '700' : '500',
+              marginBottom: '0.9rem'
             }}
-          />
+          >
+            {verifying ? 'Đang xác thực...' : 'Có thể gõ trực tiếp bằng bàn phím'}
+          </div>
 
           {error && (
             <div
@@ -284,9 +325,12 @@ export default function KitchenPinGate({ children }) {
                 justifyContent: 'center',
                 gap: '0.35rem',
                 color: 'var(--status-cancelled)',
+                backgroundColor: 'rgba(200, 30, 30, 0.08)',
+                borderRadius: 'var(--radius-sm)',
+                padding: '0.45rem 0.7rem',
                 fontSize: '0.82rem',
                 fontWeight: '600',
-                marginBottom: '0.75rem',
+                marginBottom: '0.85rem',
                 textAlign: 'center'
               }}
             >
@@ -300,24 +344,27 @@ export default function KitchenPinGate({ children }) {
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '0.5rem',
-              marginBottom: '1rem'
+              gap: '0.6rem',
+              marginBottom: '1.1rem'
             }}
           >
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
               <button
                 key={d}
                 type="button"
+                className="pin-key"
                 disabled={verifying}
                 onClick={() => handleDigit(d)}
                 style={{
-                  padding: '0.68rem',
-                  borderRadius: 'var(--radius-sm)',
+                  height: '54px',
+                  borderRadius: '14px',
                   border: '1px solid var(--border)',
-                  backgroundColor: 'var(--background)',
+                  backgroundColor: 'var(--white)',
                   color: 'var(--primary)',
                   fontWeight: '800',
-                  fontSize: '1.05rem',
+                  fontSize: '1.2rem',
+                  fontVariantNumeric: 'tabular-nums',
+                  boxShadow: '0 2px 0 rgba(13, 51, 46, 0.08)',
                   opacity: verifying ? 0.6 : 1
                 }}
               >
@@ -326,39 +373,52 @@ export default function KitchenPinGate({ children }) {
             ))}
             <button
               type="button"
+              className="pin-key"
               disabled={verifying}
               onClick={handleBackspace}
               aria-label="Xóa số"
               style={{
-                padding: '0.68rem',
-                borderRadius: 'var(--radius-sm)',
+                height: '54px',
+                borderRadius: '14px',
                 border: '1px solid var(--border)',
                 backgroundColor: 'var(--white)',
                 color: 'var(--text-muted)',
+                boxShadow: '0 2px 0 rgba(13, 51, 46, 0.08)',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center'
+                justifyContent: 'center',
+                opacity: verifying ? 0.6 : 1
               }}
             >
-              <Delete size={18} />
+              <Delete size={19} />
             </button>
             <button
               type="button"
+              className="pin-key"
               disabled={verifying}
               onClick={() => handleDigit('0')}
               style={{
-                padding: '0.68rem',
-                borderRadius: 'var(--radius-sm)',
+                height: '54px',
+                borderRadius: '14px',
                 border: '1px solid var(--border)',
-                backgroundColor: 'var(--background)',
+                backgroundColor: 'var(--white)',
                 color: 'var(--primary)',
                 fontWeight: '800',
-                fontSize: '1.05rem'
+                fontSize: '1.2rem',
+                fontVariantNumeric: 'tabular-nums',
+                boxShadow: '0 2px 0 rgba(13, 51, 46, 0.08)',
+                opacity: verifying ? 0.6 : 1
               }}
             >
               0
             </button>
-            <Button type="submit" variant="accent" size="sm" loading={verifying} style={{ height: '100%' }}>
+            <Button
+              type="submit"
+              variant="accent"
+              size="sm"
+              loading={verifying}
+              style={{ height: '54px', borderRadius: '14px' }}
+            >
               Mở khóa
             </Button>
           </div>
@@ -367,7 +427,7 @@ export default function KitchenPinGate({ children }) {
             style={{
               textAlign: 'center',
               fontSize: '0.82rem',
-              paddingTop: '0.65rem',
+              paddingTop: '0.7rem',
               borderTop: '1px dashed var(--border)',
               display: 'flex',
               justifyContent: 'center',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { UtensilsCrossed, MapPin, Clock, Phone, ExternalLink } from 'lucide-react';
+import { MapPin, Clock, Phone, ExternalLink } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -28,15 +28,26 @@ export default function Footer() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.85rem' }}>
               <div
                 style={{
-                  background: 'linear-gradient(135deg, #E2622D 0%, #BA4214 100%)',
-                  padding: '7px',
-                  borderRadius: '10px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  flexShrink: 0,
+                  border: '1.5px solid rgba(182, 131, 58, 0.7)',
+                  boxShadow: '0 3px 10px rgba(0, 0, 0, 0.3)',
+                  backgroundColor: '#0D332E'
                 }}
               >
-                <UtensilsCrossed size={18} color="var(--white)" />
+                <img
+                  src="/logo-bep-tay-bac.png"
+                  alt="Logo Bếp Tây Bắc"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block'
+                  }}
+                />
               </div>
               <div>
                 <h3 className="font-display" style={{ fontSize: '1.2rem', fontWeight: '800', lineHeight: 1.1 }}>

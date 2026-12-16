@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { UtensilsCrossed, ShoppingBag, ChefHat, Search, Menu as MenuIcon, X } from 'lucide-react';
+import { ShoppingBag, ChefHat, Search, Menu as MenuIcon, X } from 'lucide-react';
 
 export default function Navbar({ cartCount = 0 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -51,17 +51,26 @@ export default function Navbar({ cartCount = 0 }) {
         >
           <div
             style={{
-              background: 'linear-gradient(135deg, #E2622D 0%, #BA4214 100%)',
-              padding: '8px',
-              borderRadius: '11px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(217, 83, 30, 0.35)',
-              border: '1px solid rgba(255, 226, 196, 0.28)'
+              width: '44px',
+              height: '44px',
+              borderRadius: '50%',
+              overflow: 'hidden',
+              flexShrink: 0,
+              border: '1.5px solid rgba(182, 131, 58, 0.7)',
+              boxShadow: '0 3px 10px rgba(0, 0, 0, 0.3)',
+              backgroundColor: '#0D332E'
             }}
           >
-            <UtensilsCrossed size={20} color="var(--white)" />
+            <img
+              src="/logo-bep-tay-bac.png"
+              alt="Logo Bếp Tây Bắc"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block'
+              }}
+            />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
             <span

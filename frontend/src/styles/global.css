@@ -372,16 +372,55 @@ input, textarea, select {
   }
 }
 
+.pin-key {
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pin-key:not(:disabled):hover {
+  background-color: var(--surface) !important;
+  border-color: var(--gold) !important;
+}
+
+.pin-key:not(:disabled):active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: none !important;
+  background-color: var(--accent-soft) !important;
+}
+
+@keyframes pinShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.pin-shake {
+  animation: pinShake 0.38s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ambient-blob,
   .ambient-float-icon,
   .pulse-ring,
-  .live-dot {
+  .live-dot,
+  .pin-shake {
     animation: none;
   }
   .food-card,
   .food-card .food-card-img,
-  .btn {
+  .btn,
+  .pin-key {
     transition: none;
   }
 }

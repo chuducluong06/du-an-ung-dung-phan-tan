@@ -47,6 +47,18 @@ export default function OrderDetail({ order, onClose, actions = null }) {
             borderBottom: '1px dashed #000000'
           }}
         >
+          <img
+            src="/logo-bep-tay-bac.png"
+            alt="Logo Bếp Tây Bắc"
+            style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '50%',
+              objectFit: 'cover',
+              display: 'block',
+              margin: '0 auto 0.35rem'
+            }}
+          />
           <div style={{ fontWeight: '900', fontSize: '1.05rem' }}>BẾP TÂY BẮC</div>
           <div style={{ fontSize: '0.78rem' }}>Thu Lũm, Lai Châu • Phiếu Bếp / Hóa Đơn</div>
         </div>

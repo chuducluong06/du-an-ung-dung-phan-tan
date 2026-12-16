@@ -184,7 +184,7 @@ export const menuItems = [
     id: 16,
     name: 'Rượu Pu Si Lung Men Lá',
     description:
-      'Đặc sản rượu men lá truyền thống người Hà Nhì Thu Lũm (bình 300ml) ủ từ nước suối đỉnh Pu Si Lung, êm dịu thơm nồng.',
+      'Đặc sản rượu men lá truyền thống người Hà Nhì Thu Lũm (bình 1000ml) ủ từ nước suối đỉnh Pu Si Lung, êm dịu thơm nồng.',
     price: 60000,
     category: 'Đồ Uống Núi Rừng',
     image: '/images/ruou-tao-meo.jpg',

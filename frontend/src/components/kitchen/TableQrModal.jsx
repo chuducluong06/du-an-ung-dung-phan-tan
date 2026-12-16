@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, QrCode, Printer, Copy, Check, Plus } from 'lucide-react';
+import { X, Printer, Copy, Check, Plus } from 'lucide-react';
 import Button from '../Button';
 
 const DEFAULT_TABLES = [
@@ -101,16 +101,18 @@ export default function TableQrModal({ isOpen, onClose }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <div
+            <img
+              src="/logo-bep-tay-bac.png"
+              alt="Logo Bếp Tây Bắc"
               style={{
-                backgroundColor: 'var(--accent)',
-                padding: '0.45rem',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex'
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '1.5px solid rgba(182, 131, 58, 0.7)',
+                flexShrink: 0
               }}
-            >
-              <QrCode size={20} color="var(--white)" />
-            </div>
+            />
             <div>
               <h2 style={{ fontSize: '1.12rem', fontWeight: '800', lineHeight: '1.2' }}>
                 Mã QR Gọi Món Từng Bàn
@@ -205,8 +207,22 @@ export default function TableQrModal({ isOpen, onClose }) {
                 breakInside: 'avoid'
               }}
             >
-              <div style={{ fontSize: '0.7rem', fontWeight: '800', color: 'var(--accent)', letterSpacing: '0.6px' }}>
-                🏔️ BẾP TÂY BẮC
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.45rem' }}>
+                <img
+                  src="/logo-bep-tay-bac.png"
+                  alt="Logo Bếp Tây Bắc"
+                  style={{
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    border: '1.5px solid rgba(182, 131, 58, 0.7)',
+                    flexShrink: 0
+                  }}
+                />
+                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: 'var(--accent)', letterSpacing: '0.6px' }}>
+                  BẾP TÂY BẮC
+                </span>
               </div>
               <div style={{ fontSize: '1.08rem', fontWeight: '900', color: 'var(--primary)' }}>
                 {tableName}
