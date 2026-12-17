@@ -27,7 +27,7 @@ export default function FloatingCartBar() {
           className="fade-in"
           style={{
             position: 'fixed',
-            bottom: '20px',
+            bottom: 'max(16px, env(safe-area-inset-bottom))',
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 90,
@@ -153,7 +153,7 @@ export default function FloatingCartBar() {
           className="fade-in btn"
           style={{
             position: 'fixed',
-            bottom: '22px',
+            bottom: showCartBar ? '86px' : '22px',
             right: '20px',
             zIndex: 85,
             width: '44px',

@@ -62,6 +62,7 @@ export default function FoodDetailModal({ item, onClose }) {
         {/* Nút đóng */}
         <button
           type="button"
+          className="touch-icon-btn"
           onClick={onClose}
           aria-label="Đóng chi tiết món"
           style={{
@@ -69,8 +70,6 @@ export default function FoodDetailModal({ item, onClose }) {
             top: '12px',
             right: '12px',
             zIndex: 5,
-            width: '36px',
-            height: '36px',
             borderRadius: '50%',
             backgroundColor: 'rgba(1, 50, 48, 0.78)',
             color: 'var(--white)',
@@ -87,6 +86,7 @@ export default function FoodDetailModal({ item, onClose }) {
           <img
             src={item.image}
             alt={item.name}
+            decoding="async"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
           {item.isPopular && (

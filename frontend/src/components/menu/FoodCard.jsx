@@ -90,6 +90,7 @@ export default function FoodCard({ item, onAddToCart, onViewDetail }) {
             objectFit: 'cover'
           }}
           loading="lazy"
+          decoding="async"
         />
 
         {/* Scrim nhẹ đáy ảnh giúp badge dễ đọc */}
@@ -239,11 +240,10 @@ export default function FoodCard({ item, onAddToCart, onViewDetail }) {
             >
               <button
                 type="button"
+                className="touch-qty-btn"
                 onClick={() => decreaseQuantity(item.id)}
                 aria-label={`Giảm ${item.name}`}
                 style={{
-                  width: '30px',
-                  height: '30px',
                   borderRadius: '50%',
                   backgroundColor: 'var(--white)',
                   color: 'var(--primary)',
@@ -269,11 +269,10 @@ export default function FoodCard({ item, onAddToCart, onViewDetail }) {
               </span>
               <button
                 type="button"
+                className="touch-qty-btn"
                 onClick={() => increaseQuantity(item.id)}
                 aria-label={`Tăng ${item.name}`}
                 style={{
-                  width: '30px',
-                  height: '30px',
                   borderRadius: '50%',
                   backgroundColor: 'var(--accent)',
                   color: 'var(--white)',

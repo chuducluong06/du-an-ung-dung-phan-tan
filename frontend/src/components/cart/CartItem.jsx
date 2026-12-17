@@ -21,7 +21,7 @@ export default function CartItem({
         alignItems: 'center',
         gap: '0.85rem',
         padding: '0.7rem 1rem',
-        borderBottom: isLast ? 'none' : '1px solid rgba(1, 50, 48, 0.08)',
+        borderBottom: isLast ? 'none' : '1px solid var(--border)',
         flexWrap: 'wrap'
       }}
     >
@@ -29,6 +29,8 @@ export default function CartItem({
       <img
         src={imgError ? fallbackImage : item.image}
         alt={item.name}
+        loading="lazy"
+        decoding="async"
         onError={() => setImgError(true)}
         style={{
           width: '54px',
@@ -72,11 +74,10 @@ export default function CartItem({
       >
         <button
           type="button"
+          className="touch-qty-btn"
           onClick={() => onDecrease(item.id)}
           aria-label="Giảm số lượng"
           style={{
-            width: '26px',
-            height: '26px',
             borderRadius: '50%',
             backgroundColor: 'var(--white)',
             color: 'var(--primary)',
@@ -103,11 +104,10 @@ export default function CartItem({
 
         <button
           type="button"
+          className="touch-qty-btn"
           onClick={() => onIncrease(item.id)}
           aria-label="Tăng số lượng"
           style={{
-            width: '26px',
-            height: '26px',
             borderRadius: '50%',
             backgroundColor: 'var(--accent)',
             color: 'var(--white)',
@@ -145,12 +145,11 @@ export default function CartItem({
 
         <button
           type="button"
+          className="touch-icon-btn"
           onClick={() => onRemove(item.id)}
           aria-label="Xóa món"
           title="Xóa khỏi giỏ hàng"
           style={{
-            width: '30px',
-            height: '30px',
             borderRadius: 'var(--radius-sm)',
             backgroundColor: 'rgba(220, 38, 38, 0.08)',
             color: 'var(--status-cancelled)',

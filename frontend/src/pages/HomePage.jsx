@@ -244,6 +244,8 @@ export default function HomePage({ onAddToCart }) {
             <img
               src="/images/ga-doi-nuong.jpg"
               alt="Gà Đồi Nướng Mắc Khén"
+              decoding="async"
+              fetchPriority="high"
               className="food-card-img"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
@@ -363,6 +365,8 @@ export default function HomePage({ onAddToCart }) {
               <img
                 src="/images/com-lam.jpg"
                 alt="Cơm Lam Ống Tre"
+                loading="lazy"
+                decoding="async"
                 style={{ width: '60px', height: '60px', borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }}
               />
               <div style={{ minWidth: 0 }}>
@@ -394,6 +398,8 @@ export default function HomePage({ onAddToCart }) {
               <img
                 src="/images/tra-shan-tuyet.jpg"
                 alt="Trà Shan Tuyết"
+                loading="lazy"
+                decoding="async"
                 style={{ width: '60px', height: '60px', borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }}
               />
               <div style={{ minWidth: 0 }}>

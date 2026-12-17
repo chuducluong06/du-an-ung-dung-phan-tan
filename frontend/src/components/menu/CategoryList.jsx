@@ -11,14 +11,6 @@ export default function CategoryList({
       role="tablist"
       aria-label="Danh mục món ăn"
       className="category-list"
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: '0.45rem',
-        paddingBottom: '0.35rem',
-        marginBottom: '1.35rem'
-      }}
     >
       {categories.map((cat) => {
         const isSelected = selectedCategory === cat;

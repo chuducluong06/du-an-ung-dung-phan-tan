@@ -140,7 +140,10 @@ export default function AmbientBackground() {
     const prefersReduced =
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    const isCoarseOrNarrow =
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      window.innerWidth <= 768;
+    if (prefersReduced || isCoarseOrNarrow) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -243,6 +246,11 @@ export default function AmbientBackground() {
     };
 
     const render = () => {
+      if (document.hidden) {
+        animationFrameId = null;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
       // Nội suy mượt cho vầng sáng bám chuột
@@ -312,18 +320,33 @@ export default function AmbientBackground() {
       animationFrameId = window.requestAnimationFrame(render);
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (animationFrameId) {
+          window.cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      } else if (!animationFrameId) {
+        animationFrameId = window.requestAnimationFrame(render);
+      }
+    };
+
     window.addEventListener('resize', resize);
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('mouseleave', handleMouseLeave);
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    animationFrameId = window.requestAnimationFrame(render);
+    if (!document.hidden) {
+      animationFrameId = window.requestAnimationFrame(render);
+    }
 
     return () => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseleave', handleMouseLeave);
       window.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (animationFrameId) window.cancelAnimationFrame(animationFrameId);
     };
   }, []);
@@ -355,6 +378,7 @@ export default function AmbientBackground() {
       {/* Lớp Canvas tương tác với các món Tây Bắc mini */}
       <canvas
         ref={canvasRef}
+        className="ambient-canvas"
         style={{
           position: 'absolute',
           inset: 0,
